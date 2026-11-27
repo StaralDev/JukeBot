@@ -76,7 +76,7 @@ public class FileCache
       }
     } 
 
-    Debug.WriteLine($"Moving '{oldp}' to '{p}'");
+    Debug.WriteLine($"FileCache: Moved '{oldp}' to '{p}'");
     File.Move(oldp, p);
 
     UpdateRecency();
