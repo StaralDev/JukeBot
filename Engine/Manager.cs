@@ -1,3 +1,4 @@
+using JukeBot.Data;
 using JukeBot.Engine.Game;
 using JukeBot.Engine.Global;
 using JukeBot.Engine.Linkage;
@@ -15,14 +16,19 @@ class Manager
 
   public static Session Session { get; private set; } = new();
   public static Player Player { get; private set; } = new();
+  public static Radio Radio { get; private set; } = new();
 
   public static WidgetLink WidgetLink { get; private set; }
   public static MenuLink MenuLink { get; private set; }
+
+  public static FileCache AudioCache { get; private set; } = new(Config.GetDirectory("Audio"));
 
   public static async Task StartMenu(MenuLink menuLink)
   {
     MenuLink = menuLink;
     // TODO: Setup like StartWidget
+
+    Logger.Watch();
   }
 
   public static async Task StartWidget(WidgetLink widgetLink)
@@ -32,6 +38,5 @@ class Manager
 
     Config.Root = @"C:\Users\Alynna\AppData\Roaming\PrismLauncher\instances\MCSRRanked-Windows-1.16.1-Basic\minecraft";
     //Config.Root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)+"\\.minecraft";
-    Logger.WatchLogs(Config.Root);
   }
 }

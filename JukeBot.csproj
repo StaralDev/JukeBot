@@ -17,6 +17,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.*" />
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="YoutubeExplode" Version="6.6.3" />
+    <PackageReference Include="YoutubeExplode.Converter" Version="6.6.3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,6 +25,12 @@
       <None Remove="Resources\**\*" />
       <Content Include="Resources\**\*" CopyToOutputDirectory="PreserveNewest" />
       <Content Update="Objects\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="ffmpeg.exe">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

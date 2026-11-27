@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using JukeBot.Engine;
 
 namespace JukeBot;

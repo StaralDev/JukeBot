@@ -1,177 +1,246 @@
-using JukeBot.Engine.Game;
 using JukeBot.Engine.Music.SongSelector;
-using NAudio.Wave;
-using YoutubeExplode.Channels;
-using YoutubeExplode.Playlists;
+using YoutubeExplode;
 using YoutubeExplode.Videos;
 using YoutubeExplode.Videos.Streams;
+using JukeBot.Data;
+using System.Diagnostics;
+using YoutubeExplode.Channels;
+using JukeBot.Engine.Global;
 
 namespace JukeBot.Engine.Music;
 
+public struct SongPresentationInfo
+{
+  public string Title { get; set; }
+  public string Artist { get; set; }
+  public string Cover { get; set; }
+  public string Background { get; set; }
+}
+
 class Player
 {
-  private readonly Dictionary<string, ISongSelector> SelectorCache = [];
-  private readonly Dictionary<Stream, PreparedSong> PreparedSongs = [];
+  private Dictionary<string, ISongSelector> SelectorCache = [];
+  private SortedSet<string> SelectorAttempts = [];
 
-  private readonly SemaphoreSlim QueueLock = new(1, 1);
-  private readonly SemaphoreSlim PlaybackLock = new(1, 1);
-  
-  private bool ChangingSong;
-  
-  private ISongSelector CurrentSelector;
-  private RunSplit CurrentSplit = RunSplit.Start;
-  private string CurrentAudioPath;
-  private WaveOut CurrentAudio;
-  private MediaFoundationReader AudioStreamReader;
+  private Dictionary<string, Queue<Song>> SongCache = [];
+  private SortedSet<string> SongCacheDelay = [];
 
-  public async Task Load(string id, bool single)
+  public const int MANIFEST_CACHE_DUR = 3600;
+  public const int CHANNEL_CACHE_DUR = 3600*4;
+
+  public YoutubeClient Client { get; private set; } = new();
+
+  private TimedCache<string, Channel> ChannelCache = new(CHANNEL_CACHE_DUR);
+
+  private Song Active;
+  private LinkInfo Source;
+  private RunSplit Current;
+
+  private async Task RequestPlaylist(LinkInfo form)
   {
-    await PlayFromSelector(await GetSelector(id, single));
-  }
+    if (SelectorAttempts.Contains(form.Link)) return;
+    SelectorAttempts.Add(form.Link);
 
-  public async Task Preload(string id, bool single)
-  {
-    await QueueSong(await GetSelector(id, single));
-  }
+    ISongSelector a;
+    if (form.Shuffle) a = new PlaylistShuffled();
+    else a = new PlaylistLinear();
+    await a.FillAsync(form.Link);
+    SelectorCache.Add(form.Link, a);
 
-  private async Task<ISongSelector> GetSelector(string id, bool single)
-  {
-    string key = $"{single}:{id}";
-    if (!SelectorCache.TryGetValue(key, out ISongSelector selector))
+    // This is where we add cached songs that had to wait until a selector loaded
+    if (SongCacheDelay.Remove(form.Link)) 
     {
-      selector = single ? new SplitSong() : new SplitPlaylist();
-      SelectorCache[key] = selector;
-      await selector.FillAsync(id);
-    }
-
-    return selector;
-  }
-
-  private async Task PlayFromSelector(ISongSelector selector)
-  {
-    await PlaybackLock.WaitAsync();
-    try
-    {
-      CurrentSelector = selector;
-      await QueueSong(selector);
-      await PlayNext();
-      await QueueSong(selector);
-    }
-    finally
-    {
-      PlaybackLock.Release();
+      Debug.WriteLine($"Player: (Background) '{form.Link}' has audio to preload...");
+      _ = PreloadAudio(form);
     }
   }
 
-  private async Task QueueSong(ISongSelector selector)
+  private async Task LoadWidgetInfo(IVideo v)
   {
-    await QueueLock.WaitAsync();
-    try
+    if (!ChannelCache.Try(v.Url, out Channel chan))
     {
-      if (Manager.Session.PlaylistNext.Count >= 2) return;
-
-      IVideo video = selector.Extract();
-      if (video is null) return;
-
-      Channel channel = await Manager.Fetcher.Channels.GetAsync(video.Author.ChannelId);
-      StreamManifest manifest = await Manager.Fetcher.Videos.Streams.GetManifestAsync(video.Url);
-      IStreamInfo streamInfo = manifest.GetAudioOnlyStreams().GetWithHighestBitrate();
-      Stream audio = await Manager.Fetcher.Videos.Streams.GetAsync(streamInfo);
-
-      string path = Path.Combine(Path.GetTempPath(), $"jukebot-{Guid.NewGuid():N}.audio");
-      await using (audio)
-      await using (FileStream file = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+      Manager.WidgetLink.UpdateSongPresentation(new()
       {
-        await audio.CopyToAsync(file);
-      }
+        Title = v.Title,
+        Artist = v.Author.ChannelTitle,
+        Background = Source.Background switch
+        {
+          BackgroundKind.Split => Background.HashBackground(Current, v.Url),
+          BackgroundKind.Thumbnail => v.Thumbnails[0]?.Url,
+          _ => null,
+        },
+      });
 
-      FileStream preparedAudio = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-      Manager.Session.PlaylistNext.Enqueue(preparedAudio);
-      PreparedSongs.Add(preparedAudio, new PreparedSong(preparedAudio, video, channel));
+      Debug.WriteLine($"Player: Waiting for channel image URL");
+      chan = await Client.Channels.GetAsync(v.Author.ChannelId);
+      Debug.WriteLine($"Player: Recieved channel image URL");
     }
-    finally
+    else
     {
-      QueueLock.Release();
+      Debug.WriteLine($"Player: Used cached channel image URL");
     }
-  }
-
-  private async Task PlayNext()
-  {
-    PreparedSong song;
-    await QueueLock.WaitAsync();
-
-    try
+    
+    Manager.WidgetLink.UpdateSongPresentation(new()
     {
-      if (!Manager.Session.PlaylistNext.TryDequeue(out Stream audio)) return;
-      if (!PreparedSongs.Remove(audio, out song)) { audio.Dispose(); return; }
-    }
-    finally
-    {
-      QueueLock.Release();
-    }
-
-    ChangingSong = true;
-    CurrentAudio?.PlaybackStopped -= PlaybackStopped;
-    CurrentAudio?.Stop();
-    CurrentAudio?.Dispose();
-    AudioStreamReader?.Dispose();
-    
-    if (CurrentAudioPath is not null) File.Delete(CurrentAudioPath);
-    
-    AudioStreamReader = new(((FileStream)song.Audio).Name);
-    CurrentAudioPath = ((FileStream)song.Audio).Name;
-    
-    CurrentAudio = new();
-    CurrentAudio.PlaybackStopped += PlaybackStopped;
-    CurrentAudio.Init(AudioStreamReader);
-    CurrentAudio.Play();
-    song.Audio.Dispose();
-    ChangingSong = false;
-    
-    CurrentAudio.Volume = 0.3f;
-
-    Manager.WidgetLink?.UpdateSongPresentation.Invoke(new SongPresentationInfo()
-    {
-      Title = song.Video.Title,
-      Artist = song.Channel.Title,
-      Cover = song.Channel.Thumbnails[0].Url,
-      Background = Background.HashBackground(CurrentSplit, song.Channel.Url),
+      Title = v.Title,
+      Artist = v.Author.ChannelTitle,
+      Cover = chan.Thumbnails[0]?.Url,
+      Background = Source.Background switch
+      {
+        BackgroundKind.Split => Background.HashBackground(Current, v.Url),
+        BackgroundKind.Thumbnail => v.Thumbnails[0]?.Url,
+        BackgroundKind.Artist => chan.Thumbnails[0]?.Url,
+        _ => null,
+      },
     });
   }
 
-  private async void PlaybackStopped(object sender, StoppedEventArgs e)
+  private async Task LoadSong(IVideo v, bool fade = true)
   {
-    if (ChangingSong || e.Exception is not null) return;
+    _ = LoadWidgetInfo(v);
 
-    try
+    Song next;
+    Debug.WriteLine(SongCache.Count);
+    Debug.WriteLine($">>>>{Source.Link}");
+    if (SongCache.TryGetValue(Source.Link, out Queue<Song> ls) && ls.Count > 0)
     {
-      await PlaybackLock.WaitAsync();
-      try
-      {
-        await PlayNext();
-        await QueueSong(CurrentSelector);
-      }
-      finally
-      {
-        PlaybackLock.Release();
-      }
+      Debug.WriteLine($"Player: Using preloaded song '{v.Title}'");
+      next = ls.Dequeue();
     }
-    catch (Exception exception)
+    else
     {
-      System.Diagnostics.Debug.WriteLine($"Music playback stopped: {exception}");
+      Debug.WriteLine($"Player: Attempting load song '{v.Title}'");
+      next = await Song.Async(v);
+    }
+
+    Active?.OnFinished -= NextSong;
+    Active?.Stop(fade);
+
+    Active = next;
+    Active.OnFinished += NextSong;
+    Active.Start(fade);
+  }
+
+  private async Task LoadPlaylist(LinkInfo form)
+  {
+    Debug.WriteLine($"Player: Waiting for requested playlist '{form.Link}'");
+    await RequestPlaylist(form);
+    Debug.WriteLine($"Player: Recieved requested playlist '{form.Link}'");
+
+    _ = LoadSong(SelectorCache[form.Link].Extract());
+  }
+
+  public void SetRadio(LinkInfo form)
+  {
+    Source = form;
+
+    Debug.WriteLine($"Player: Radio input from '{form.Link}' playlist form; Shuffle: {form.Shuffle}.");
+    if (SelectorCache.TryGetValue(form.Link, out ISongSelector next))
+      _ = LoadSong(next.Extract());
+    else
+      _ = LoadPlaylist(form);
+  }
+
+  public async Task PreloadRadio(LinkInfo form)
+  {
+    if (SelectorCache.ContainsKey(form.Link))
+    {
+      Debug.WriteLine($"Player: (Background) Using cached preload for playlist '{form.Link}'");
+      return;
+    }
+    else if (SelectorAttempts.Contains(form.Link))
+    {
+      Debug.WriteLine($"Player: (Background) Already waiting for playlist '{form.Link}'; will not preload");
+      return;
+    }
+    Debug.WriteLine($"Player: (Background) Waiting for preloaded playlist '{form.Link}'");
+    await RequestPlaylist(form);
+    Debug.WriteLine($"Player: (Background) Recieved preloaded playlist '{form.Link}'");
+  }
+
+  public async Task PreloadAudio(LinkInfo form)
+  {
+    if (SongCacheDelay.Contains(form.Link)) return;
+    Debug.WriteLine($"Player: (Background) Preloading song belonging to '{form.Link}'");
+    
+    // If the Selector has already been loaded, we're good and can add the new song
+    // to the cache. If it isn't, that means we'll have to wait for it to be loaded
+    // in order to add.
+
+    // Basically just pass the job to somebody else.
+    if (SelectorCache.TryGetValue(form.Link, out ISongSelector s))
+    {
+      IVideo v = s.Extract();
+      Debug.WriteLine($"Player: (Background) selector exists; preloading '{v.Title}' under queue '{form.Link}'");
+      Song next = await Song.Async(v);
+      if (!SongCache.TryGetValue(form.Link, out Queue<Song> ls))
+      {
+        ls = new();
+        SongCache.Add(form.Link, ls);
+      }
+      ls.Enqueue(next);
+    }
+    else if (SelectorAttempts.Contains(form.Link))
+    {
+      Debug.WriteLine("Player: (Background) selector does not exist yet; waiting to preload");
+      SongCacheDelay.Add(form.Link);
     }
   }
 
-  public async void PlayFromSplit(RunSplit current)
+  public void Stop()
   {
-    CurrentSplit = current;
-    LinkInfo pv = Manager.Config.GetPlaylist(current);
-    if (pv.State == PlayKind.Disabled) return;
+    if (Active is not null)
+    {
+      Console.WriteLine($"Player: Stopping radio");
+      Active.Stop();
+      Active.OnFinished -= NextSong;
+      Active = null;
+    
+      Manager.WidgetLink.UpdateSongPresentation(new());
+    }
+  }
 
-    _ = Load(pv.Link, pv.Single);
-    if (current >= RunSplit.End) return;
+  private async Task RunPreload(LinkInfo next)
+  {
+    await PreloadRadio(next);
+    _ = PreloadAudio(next);
+  }
 
-    LinkInfo next = Manager.Config.GetPlaylist(current + 1);
-    if (next.State == PlayKind.Enabled) _ = Preload(next.Link, next.Single);
+  public void PreloadStart()
+  {
+    if (Manager.Config.Instance.TryGetValue(RunSplit.Start, out LinkInfo val))
+    {
+      _ = RunPreload(val);
+    }
+  }
+
+  public void PlayFromSplit(RunSplit s)
+  {
+    Current = s;
+    Console.WriteLine($"Player: Attempting set radio");
+    if (Manager.Config.Instance.TryGetValue(s, out LinkInfo val))
+    {
+      SetRadio(val);
+
+      int nexti = Manager.Config.Instance.IndexOfKey(s);
+      if (nexti != -1 && nexti+1 < Manager.Config.Instance.Count)
+      {
+        LinkInfo next = Manager.Config.Instance.GetValueAtIndex(nexti+1);
+        _ = RunPreload(next);
+      }
+    }
+  }
+
+  private void NextSong(object s, EventArgs e)
+  {
+    Debug.WriteLine("Player: Finished! Going to next song...");
+    if (Source is null) return;
+    _ = LoadSong(SelectorCache[Source.Link].Extract(), false);
+  }
+
+  public void ClearCache()
+  {
+    SelectorCache.Clear();
+    SelectorAttempts.Clear();
   }
 }

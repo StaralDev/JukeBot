@@ -1,4 +1,5 @@
 @using System.Diagnostics
+@using JukeBot.Engine.Global
 @using JukeBot.Engine.Linkage
 @using JukeBot.Engine.Music
 @inject WidgetLink Link
@@ -17,14 +18,16 @@
 </main>
 
 @code {
-  private string Title = "(No song loaded)";
-  private string Artist = "--";
-  private string Background = "https://appassets.local/Resources/Start/golem.png";
-  private string Cover = "https://appassets.local/Resources/Default/album.webp";
+  private string Title;
+  private string Artist;
+  private string Background;
+  private string Cover;
 
   protected override void OnInitialized()
   {
     base.OnInitialized();
+
+    SetSongPresentation(new());
 
     Link.UpdateSongPresentation = SetSongPresentation;
     Link.MarkReady();
@@ -34,12 +37,11 @@
   {
     _ = InvokeAsync(() =>
     {
-      Title = info.Title;
-      Artist = info.Artist;
-      Cover = info.Cover;
+      Title = Util.Or(info.Title, backup: "(No song loaded)");
+      Artist = Util.Or(info.Artist, backup: "--");
+      Cover = Util.Or(info.Cover, backup: "https://appassets.local/Resources/Default/album.webp");
       Background = info.Background;
       StateHasChanged();
     });
-    Debug.WriteLine(Cover);
   }
 }
