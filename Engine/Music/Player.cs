@@ -97,18 +97,20 @@ class Player
 
   private async Task LoadSong(IVideo v, bool fade = true)
   {
-    _ = LoadWidgetInfo(v);
 
     Song next;
-    Debug.WriteLine(SongCache.Count);
-    Debug.WriteLine($">>>>{Source.Link}");
     if (SongCache.TryGetValue(Source.Link, out Queue<Song> ls) && ls.Count > 0)
     {
-      Debug.WriteLine($"Player: Using preloaded song '{v.Title}'");
       next = ls.Dequeue();
+      v = next.Source;
+
+      _ = LoadWidgetInfo(next.Source);
+      Debug.WriteLine($"Player: Using preloaded song '{v.Title}'");
     }
     else
     {
+      _ = LoadWidgetInfo(v);
+      
       Debug.WriteLine($"Player: Attempting load song '{v.Title}'");
       next = await Song.Async(v);
     }
