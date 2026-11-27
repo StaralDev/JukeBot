@@ -4,6 +4,7 @@ using JukeBot.Engine.Global;
 using JukeBot.Engine.Linkage;
 using JukeBot.Engine.Music;
 using YoutubeExplode;
+using System.Net;
 
 namespace JukeBot.Engine;
 
@@ -26,7 +27,7 @@ class Manager
   public static async Task StartMenu(MenuLink menuLink)
   {
     MenuLink = menuLink;
-    // TODO: Setup like StartWidget
+    await menuLink.Ready;
 
     Logger.Watch();
   }
@@ -35,8 +36,5 @@ class Manager
   {
     WidgetLink = widgetLink;
     await widgetLink.Ready;
-
-    Config.Root = @"C:\Users\Alynna\AppData\Roaming\PrismLauncher\instances\MCSRRanked-Windows-1.16.1-Basic\minecraft";
-    //Config.Root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)+"\\.minecraft";
   }
 }

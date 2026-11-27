@@ -12,6 +12,7 @@ class Logger: IDisposable
 
   private static bool UpdateState()
   {
+    if (Manager.Config.Root is null || Manager.Config.Root == "") return false;
     string statepath = Path.Combine(Manager.Config.Root, "wpstateout.txt");
     if (!File.Exists(statepath)) return false;
 
@@ -89,13 +90,12 @@ class Logger: IDisposable
     {
       if (w != Manager.Session.World) Manager.Session.Progress.Clear();
       Manager.Session.World = w;
+      Manager.Config.Root = Regex.Match(w, @"(.*)\/saves\/(.*)").Groups[1].Value;
     }
   }
 
   private void UpdateLog()
   {
-    UpdateLatest();
-
     string lp = Path.Combine(Manager.Session.World, "speedrunigt", "events.log");
     
     if (!Path.Exists(lp)) return;
@@ -114,7 +114,7 @@ class Logger: IDisposable
       
       foreach(KeyValuePair<RunSplit, SplitDisplay> splitTest in Manager.Config.SplitInfo)
       {
-        if (handle == splitTest.Value.Id && Manager.Config.Instance.ContainsKey(splitTest.Key)) nextProgress.Add(splitTest.Key); 
+        if (handle == splitTest.Value.Id && Manager.Config.Current.Splits.ContainsKey(splitTest.Key)) nextProgress.Add(splitTest.Key); 
       }
     }
 
@@ -125,6 +125,7 @@ class Logger: IDisposable
   {
     if (Reading) return;
     Reading = true;
+    UpdateLatest();
     if (UpdateState()) UpdateLog();
     Reading = false;
   }

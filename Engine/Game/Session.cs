@@ -37,12 +37,16 @@ public class Session
   {
     if (StateInfo != State.World)
     {
-      if (!Running) return;
-      Running = false;
-
       Manager.Player.Stop();
       Progress = new();
 
+      // In rare cases, Running can get set to false before the Song has loaded
+      // meaning it doesn't stop until the song is loaded. 
+
+      // For safety, I just always Stop since there's no harm and give up
+      // preloading if something strange happens.
+      if (!Running) return;
+      Running = false;
       Manager.Player.PreloadStart();
     }
     else

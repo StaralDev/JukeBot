@@ -28,8 +28,6 @@ class Player
   public const int MANIFEST_CACHE_DUR = 3600;
   public const int CHANNEL_CACHE_DUR = 3600*4;
 
-  public YoutubeClient Client { get; private set; } = new();
-
   private TimedCache<string, Channel> ChannelCache = new(CHANNEL_CACHE_DUR);
 
   private Song Active;
@@ -72,7 +70,7 @@ class Player
       });
 
       Debug.WriteLine($"Player: Waiting for channel image URL");
-      chan = await Client.Channels.GetAsync(v.Author.ChannelId);
+      chan = await Manager.Fetcher.Channels.GetAsync(v.Author.ChannelId);
       Debug.WriteLine($"Player: Recieved channel image URL");
     }
     else
@@ -210,7 +208,7 @@ class Player
 
   public void PreloadStart()
   {
-    if (Manager.Config.Instance.TryGetValue(RunSplit.Start, out LinkInfo val))
+    if (Manager.Config.Current.Splits.TryGetValue(RunSplit.Start, out LinkInfo val))
     {
       _ = RunPreload(val);
     }
@@ -219,15 +217,16 @@ class Player
   public void PlayFromSplit(RunSplit s)
   {
     Current = s;
+    SortedList<RunSplit, LinkInfo> splits = Manager.Config.Current.Splits;
     Console.WriteLine($"Player: Attempting set radio");
-    if (Manager.Config.Instance.TryGetValue(s, out LinkInfo val))
+    if (splits.TryGetValue(s, out LinkInfo val))
     {
       SetRadio(val);
 
-      int nexti = Manager.Config.Instance.IndexOfKey(s);
-      if (nexti != -1 && nexti+1 < Manager.Config.Instance.Count)
+      int nexti = splits.IndexOfKey(s);
+      if (nexti != -1 && nexti+1 < splits.Count)
       {
-        LinkInfo next = Manager.Config.Instance.GetValueAtIndex(nexti+1);
+        LinkInfo next = splits.GetValueAtIndex(nexti+1);
         _ = RunPreload(next);
       }
     }

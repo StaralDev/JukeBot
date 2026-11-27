@@ -37,7 +37,33 @@
 </main>
 
 @code {
+  protected override void OnInitialized()
+  {
+    base.OnInitialized();
 
+    // TODO: Set funcs
+    Link.MarkReady();
+  }
+
+  private void SetInstance()
+  {
+
+  }
+
+  private void SendInstance()
+  {
+    
+  }
+
+  private void SendKillWidget()
+  {
+
+  }
+
+  private void SendCreateWidget()
+  {
+    
+  }
 }
 
 
@@ -51,7 +77,6 @@ TODO:
 [==[ TOPBAR ]==]
 Play/Pause
 Skip
-Repeat (boolean)
 Close Widget
 
 [==[ CONFIG ]==]

@@ -38,13 +38,13 @@ public class Song: IDisposable
 
   private double GetInwardsAlpha() {
     if (!UseFadeIn) return 1;
-    return Math.Clamp(InwardsTracker.Elapsed.TotalSeconds/Manager.Config.FadeTime, 0, 1);
+    return Math.Clamp(InwardsTracker.Elapsed.TotalSeconds/Manager.Config.Current.FadeTime, 0, 1);
   }
 
   private double GetOutwardsAlpha() 
   { 
     if (!UseFadeOut) return 0;
-    return Math.Clamp(1-(OutwardsTracker.Elapsed.TotalSeconds/Manager.Config.FadeTime), 0, 1);
+    return Math.Clamp(1-(OutwardsTracker.Elapsed.TotalSeconds/Manager.Config.Current.FadeTime), 0, 1);
   }
 
   public Song() {}
@@ -114,7 +114,7 @@ public class Song: IDisposable
 
   private double GetVolume()
   {
-    return Util.SmoothStep(0, Manager.Config.Volume, InwardsAlpha * OutwardsAlpha);
+    return Manager.Config.Current.Volume * InwardsAlpha * OutwardsAlpha;
   }
 
   private void Update()

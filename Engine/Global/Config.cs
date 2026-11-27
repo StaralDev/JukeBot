@@ -1,3 +1,4 @@
+using JukeBot.Data;
 using JukeBot.Engine.Game;
 using JukeBot.Engine.Music;
 
@@ -49,14 +50,10 @@ public class LinkInfo(string l, bool sh, BackgroundKind b)
 
 public class Config
 {
+  public string Root = "";
+
   public string DirectoryBase { get; private set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "JukeBot");
   public string GetDirectory(string n) => Path.Combine(DirectoryBase, n);
-
-  public string Root { get; set; } = "";
-  public bool Looped = true;
-
-  public double FadeTime = 4;
-  public double Volume = 0.2;
 
   public Dictionary<RunSplit, SplitDisplay> SplitInfo { get; private set; } = new()
   {
@@ -85,14 +82,21 @@ public class Config
   private const string TEST_PLAYLIST = "https://youtube.com/playlist?list=PLNHlsqvHbaoGweLQDycbD_7mwyw_v87Yi&si=eJIdgw-bNxrtJ_3f";
   private const string TEST_BEATLES = "https://www.youtube.com/watch?v=7uQuX1sOYk4&list=PLYq_mcte9NvDA2Xi5Qjl1DrH5LuDKDlAI";
   private const string TEST_SHORT = "https://www.youtube.com/watch?v=OIqyfozr1IU&list=PLd9KQ5PtN3Vg";
-  public SortedList<RunSplit, LinkInfo> Instance { get; set; } = new()
+  
+  public Instance Current { get; set; } = new()
   {
-    [RunSplit.Start] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
-    [RunSplit.Nether] = new(TEST_BEATLES, true, BackgroundKind.Split),
-    [RunSplit.Bastion] = new(TEST_BEATLES, true, BackgroundKind.Split),
-    [RunSplit.Fortress] = new(TEST_BEATLES, true, BackgroundKind.Split),
-    [RunSplit.Searching] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
-    [RunSplit.Stronghold] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
-    [RunSplit.End] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
+    FadeTime = 4,
+    Volume = 0.2,
+    ExcludeFromCapture = false,
+    AnimatedBackgrounds = true,
+    Splits = new() {
+      [RunSplit.Start] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
+      [RunSplit.Nether] = new(TEST_BEATLES, true, BackgroundKind.Split),
+      [RunSplit.Bastion] = new(TEST_BEATLES, true, BackgroundKind.Split),
+      [RunSplit.Fortress] = new(TEST_BEATLES, true, BackgroundKind.Split),
+      [RunSplit.Searching] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
+      [RunSplit.Stronghold] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
+      [RunSplit.End] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
+    },
   };
 }
