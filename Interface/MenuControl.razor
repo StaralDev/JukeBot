@@ -1,94 +1,210 @@
+@page "/"
+@page "/Menu/index.html"
+@using System.Diagnostics
+@using JukeBot.Data
+@using JukeBot.Engine.Global
 @using JukeBot.Engine.Linkage
 @inject MenuLink Link
 
 <main>
   <div class="topbar">
-    @* TODO: Hover texts for info *@
-    <button class="icon-button-outer"><p class="icon-button"></p></button>
-    <button class="icon-button-outer"><p class="icon-button"></p></button>
-    <button class="icon-button-outer"><p class="icon-button"></p></button>
+    <button class="icon-button-outer" @onclick="SendInstance"><div class="text-button">Refresh</div></button>
+    <button class="icon-button-outer" @onclick="Skip"><p class="icon-button" style="--icon: url('https://appassets.local/Resources/Icons/skip.png')"></p></button>
+    <button class="icon-button-outer" @onclick="TogglePlay"><p class="icon-button" style="--icon: url('https://appassets.local/Resources/Icons/@PlayStyle')"></p></button>
+    <details open="@ShowInstances" class="instance-section">
+      <summary @onclick="ToggleViewInstances" @onclick:preventDefault class="instance-summary"><span class="dropdown-span">Instance <span style="font-style: italic;">"@CurrentName"</span></span></summary>
+      <div class="dropdown-block">
+        @foreach (Instance element in Selection)
+        {
+          <button @onclick="() => SetInstanceFromName(element.Name)" class="dropdown-element">
+            <div>@element.Name</div>
+          </button>
+        }
+        <button @onclick="CreateInstance" class="dropdown-element">
+          <div style="font-style: italic;">Create New <img class="dropdown-image" src="https://appassets.local/Resources/Icons/edit.png"></div>
+        </button>
+      </div>
+    </details>
   </div>
 
-  <details class="settings-section">
-    <summary class="settings-summary"><span class="settings-span">Configuration</span></summary>
-    <div class="settings-block">
-      <div class="settings-block-label"><div class="settings-label">TEST</div></div>
-      <div class="settings-block-value">TEST2</div>
-    </div>
-    <div class="settings-block">
-      <div class="settings-block-label"><div class="settings-label">TEST</div></div>
-      <div class="settings-block-value">TEST2</div>
-    </div>
-    <div class="settings-block">
-      <div class="settings-block-label"><div class="settings-label">TEST</div></div>
-      <div class="settings-block-value">TEST2</div>
-    </div>
-    @* TODO: Make own class for all not just buttons *@
-    @* <div class="topbar">
-      <button class="choice-box"><p class="choice">hello</p></button>
-      <button class="choice-box"><p class="choice">hello</p></button>
-      <button class="choice-box"><p class="choice">hello</p></button>
-    </div> *@
-  </details>
+  @if (Current is not null)
+  {
+    <div class="option-block">
+      <div class="option-box-outer">
+        <div class="option-label">Instance Name</div>
+        <input @bind="Current.Name" class="option-input" type="text" maxlength="20" placeholder="Max: 20 chars">
+      </div>
+      <div class="option-box-outer">
+        <div class="option-label">Audio Fade Duration</div>
+        <input @bind="Current.FadeTime" class="option-input" type="number" min="0" max="10" maxlength="20" placeholder="0">
+      </div>
+      <div class="option-box-outer">
+        <div class="option-label">Volume</div>
+        <input @bind="Current.Volume" class="option-input" type="range" min="0" max="2" step="any">
+      </div>
 
-  <details class="settings-section">
-    <summary class="settings-summary"><span class="settings-span">Music Playlists</span></summary>
-  </details>
+      <hr>
+
+      <button class="icon-button-outer" style="width: calc(100% - 32px); --color-override: rgb(24, 124, 255);" 
+      @onclick="NewSplit"><div class="text-button" style="color: rgb(255, 255, 255);">Create New Split</div></button>
+      
+      @foreach (KeyValuePair<RunSplit, LinkInfo> split in Current.Splits)
+      {
+        <div class="split-box">
+          <div class="split-border">
+            <div class="vert-container">
+              <div class="option-box-outer">
+                <div class="option-label">Play With:</div>
+                <select @bind="split.Value.Definition" @bind:after="ResortSplits">
+                  @foreach (RunSplit s in AvailableSplits(split.Key))
+                  {
+                    <option value="@s">@Config.SplitInfo[s].Name</option>
+                  }
+                </select>
+              </div>
+              <div class="option-box-outer">
+                <div class="option-label">Playlist Link</div>
+                <input @bind="split.Value.Link" class="option-input" type="text" maxlength="100" placeholder="youtube.com/playlist...">
+              </div>
+            </div>
+            <div class="vert-container">
+              <div class="option-box-outer-short">
+                <div class="option-label-check">Shuffle <input class="option-input-check" @bind="split.Value.Shuffle" type="checkbox"></div>
+              </div>
+              <div class="option-box-outer-short">
+                <div class="option-label">Background <select @bind="split.Value.Background">
+                  @foreach (BackgroundKind k in Enum.GetValues<BackgroundKind>())
+                  {
+                    <option value="@k">@k.ToString()</option>
+                  }
+                </select></div>
+              </div>
+            </div>
+            <button class="icon-button-outer" style="--color-override: rgb(255, 39, 39); --color-mix-percent: 10;" 
+            @onclick="() => DeleteSplit(split.Key)"><div class="text-button" style="color: rgb(255, 255, 255);">Delete</div></button>
+          </div>
+        </div> 
+      }
+
+      <hr>
+
+      <button class="icon-button-outer" style="--color-override: rgb(255, 39, 39); --color-mix-percent: 10; width: calc(100% - 32px);" 
+      @onclick="DeleteInstance"><div class="text-button" style="color: rgb(255, 255, 255);">Delete Instance</div></button> 
+    </div>
+  }
+
 </main>
 
 @code {
+  private Instance Current;
+  private List<Instance> Selection = new List<Instance>();
+
+  private bool Playing = true;
+
+  private string PlayStyle => Playing ? "pause.png" : "play.png";
+  private string CurrentName => (Current is not null) ? Current.Name : "None";
+
+  private bool ShowInstances = false;
+
+  private SortedSet<RunSplit> AvailableSplits(RunSplit? include = null)
+  {
+    SortedSet<RunSplit> a = new SortedSet<RunSplit>();
+    foreach (RunSplit sp in Enum.GetValues<RunSplit>())
+    {
+      if (sp != include && Current.Splits.ContainsKey(sp)) continue;
+      a.Add(sp);
+    }
+    return a;
+  }
+
+  private void ToggleViewInstances()
+  {
+    ShowInstances = !ShowInstances;
+  }
+
+  private void SetInstanceFromName(string n)
+  {
+    foreach (Instance to in Selection)
+    {
+      if (to.Name == n)
+      {
+        Current = to;
+      }
+    }
+    ShowInstances = false;
+  }
+
+  private void NewSplit()
+  {
+    SortedSet<RunSplit> left = AvailableSplits();
+    if (left.Count <= 0) return; 
+    Current.Splits.Add(left.Min, value: new LinkInfo(l: "", sh: true, BackgroundKind.Split, left.Min));
+  }
+
+  private void ResortSplits()
+  {
+    SortedList<RunSplit, LinkInfo> n = new SortedList<RunSplit, LinkInfo>();
+    foreach (KeyValuePair<RunSplit, LinkInfo> b in Current.Splits)
+    {
+      n.Add(b.Value.Definition, b.Value);
+    }
+    Current.Splits = n;
+  }
+
+  private void DeleteSplit(RunSplit a)
+  {
+    Current.Splits.Remove(a);
+  }
+
+  private void CreateInstance()
+  {
+    ShowInstances = false;
+    Current = new Instance();
+    Current.Name = "Unnamed Instance";
+    Selection.Add(Current);
+  }
+
+  private void DeleteInstance()
+  {
+    Selection.Remove(Current);
+    if (Selection.Count > 0)
+    {
+      Current = Selection[index: 0];
+    }
+    else
+    {
+      Current = null;
+    }
+  }
+
   protected override void OnInitialized()
   {
     base.OnInitialized();
 
-    // TODO: Set funcs
+    Link.SetInstance = SetInstance;
     Link.MarkReady();
   }
 
-  private void SetInstance()
+  private void TogglePlay()
   {
+    Playing = !Playing;
+    Link.SetPlaying(Playing);
+  }
 
+  private void Skip()
+  {
+    Link.Skip();
+  }
+
+  private void SetInstance(List<Instance> selection, int current)
+  {
+    Selection = selection;
+    if (current != -1) Current = selection[current];
   }
 
   private void SendInstance()
   {
-    
-  }
-
-  private void SendKillWidget()
-  {
-
-  }
-
-  private void SendCreateWidget()
-  {
-    
+    if (Current is null) return;
+    Link.SendInstance(Selection, Selection.IndexOf(Current));
   }
 }
-
-
-@* 
-TODO: MAKE IT SO YOU CAN PROVIDE INDIVIDUAL VIDEOS **AND** PLAYLISTS! 
-
-
-FIXME: THERE NEEDS TO BE A 'REFRESH PLAYLISTS' BUTTON THAT DELETES THE CACHE
-
-TODO:
-[==[ TOPBAR ]==]
-Play/Pause
-Skip
-Close Widget
-
-[==[ CONFIG ]==]
-.Minecraft Folder: (Path)
-Game Language: (Dropdown)
-MCSR Ranked GUI Language: (Dropdown)
-Exclude From Capture: (boolean) // Info: Makes it so this screen isn't captured by screen recorders
-Animated Backgrounds: (boolean)
-Volume: (slider 0% to 200%)
-
-[==[ MUSIC ]==]
-Overworld: Enabled (boolean); Mode (Playlist, Silence)
-...
-
- *@

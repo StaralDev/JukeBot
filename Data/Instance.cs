@@ -4,6 +4,8 @@ namespace JukeBot.Data;
 
 public class Instance
 {
+  public string Name { get; set; } = "Default";
+
   public double FadeTime { get; set; } = 4;
   public double Volume { get; set; } = 0.2;
 

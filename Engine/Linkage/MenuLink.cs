@@ -1,5 +1,8 @@
-namespace JukeBot.Engine.Linkage;
+using System.Diagnostics;
+using JukeBot.Data;
 
+namespace JukeBot.Engine.Linkage;
+ 
 public class MenuLink
 {
   private readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -7,5 +10,21 @@ public class MenuLink
   public Task Ready => ready.Task;
   public void MarkReady() => ready.TrySetResult();
 
-  
+  public Action<List<Instance>, int> SetInstance { get; set; }
+  public void SendInstance(List<Instance> selection, int current)
+  {
+    Manager.Config.Selection = selection;
+    Manager.Config.Current = selection[current];
+    Manager.Player.Reload();
+  }
+
+  public void SetPlaying(bool playing)
+  {
+    Manager.Radio.SetPlaying(playing);
+  }
+
+  public void Skip()
+  {
+    Manager.Player.Skip();
+  }
 }

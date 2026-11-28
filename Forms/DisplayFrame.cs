@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
+using JukeBot.Data;
 using JukeBot.Engine;
 using JukeBot.Engine.Linkage;
 using JukeBot.Interface;
@@ -20,14 +21,15 @@ public partial class DisplayFrame : Form
 
     var services = new ServiceCollection();
     services.AddWindowsFormsBlazorWebView();
+    services.AddBlazorWebViewDeveloperTools();
     services.AddSingleton<WidgetLink>();
 
     var serviceProvider = services.BuildServiceProvider();
 
-    BlazorWebView webView = new()
+    EmbedView webView = new()
     {
       Dock = DockStyle.Fill,
-      HostPage = @"Pages\Widget\index.html",
+      HostPage = @"wwwroot\Widget\index.html",
       Services = serviceProvider
     };
 

@@ -6,3 +6,4 @@
 /dist
 *.spec
 ffmpeg.exe
+/publish

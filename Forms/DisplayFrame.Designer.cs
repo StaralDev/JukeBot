@@ -41,7 +41,7 @@ partial class DisplayFrame
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new System.Drawing.Size(449, 84);
         this.Name = "DisplayFrame";
-        Text = "JukeBot Display";
+        Text = "JukeBot - Display";
         this.ControlBox = true;
         this.AccessibleRole = System.Windows.Forms.AccessibleRole.Default;
         this.FormScreenCaptureMode = System.Windows.Forms.ScreenCaptureMode.Allow;

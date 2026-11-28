@@ -112,7 +112,7 @@ class Logger: IDisposable
       Match m = Regex.Match(ln, @"(.*?) (.*?) (.*?)");
       string handle = m.Groups[1].Value;
       
-      foreach(KeyValuePair<RunSplit, SplitDisplay> splitTest in Manager.Config.SplitInfo)
+      foreach(KeyValuePair<RunSplit, SplitDisplay> splitTest in Config.SplitInfo)
       {
         if (handle == splitTest.Value.Id && Manager.Config.Current.Splits.ContainsKey(splitTest.Key)) nextProgress.Add(splitTest.Key); 
       }

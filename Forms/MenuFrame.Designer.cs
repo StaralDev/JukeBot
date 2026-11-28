@@ -32,8 +32,9 @@ namespace JukeBot
             this.components = new System.ComponentModel.Container();
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Text = "JukeBot - Menu";
+            this.Text = "JukeBot by StaralDev";
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.MinimumSize = new System.Drawing.Size(500, 300);
         }
 
         #endregion

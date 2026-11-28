@@ -73,7 +73,7 @@ public class Song: IDisposable
       string temploc = Path.ChangeExtension(Path.GetTempFileName(), "mp4");
 
       Debug.WriteLine($"Song ('{Source.Title}'): Waiting for audio download");
-      await Manager.Player.Client.Videos.DownloadAsync(source.Id, temploc, o => o.SetContainer("mp3").SetPreset(ConversionPreset.UltraFast));
+      await Manager.Fetcher.Videos.DownloadAsync(source.Id, temploc, o => o.SetContainer("mp3").SetPreset(ConversionPreset.UltraFast));
       Debug.WriteLine($"Song ('{Source.Title}'): Recieved audio download");
       
       Manager.AudioCache.Add(source.Id, temploc);
@@ -123,7 +123,7 @@ public class Song: IDisposable
     if (OutwardsAlpha <= 0 && Ending) End();
     else if (Reader.CurrentTime >= Reader.TotalTime) Finish();
 
-    if (Reader.Position == LastRead && LastRead != 0 && !Finished)
+    if (Reader.Position == LastRead && LastRead != 0 && !Finished && !Manager.Radio.Paused)
     {
       LastReadCount++;
       if (LastReadCount >= LastReadMax) Finish();

@@ -1,3 +1,4 @@
+using JukeBot.Data;
 using JukeBot.Engine;
 using JukeBot.Engine.Linkage;
 using JukeBot.Interface;
@@ -15,14 +16,15 @@ public partial class MenuFrame : Form
 
     var services = new ServiceCollection();
     services.AddWindowsFormsBlazorWebView();
+    services.AddBlazorWebViewDeveloperTools();
     services.AddSingleton<MenuLink>();
 
     var serviceProvider = services.BuildServiceProvider();
 
-    BlazorWebView webView = new()
+    EmbedView webView = new()
     {
       Dock = DockStyle.Fill,
-      HostPage = @"Pages\Menu\index.html",
+      HostPage = @"wwwroot\Menu\index.html",
       Services = serviceProvider
     };
 

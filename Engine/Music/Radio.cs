@@ -6,6 +6,8 @@ namespace JukeBot.Engine.Music;
 
 public class Radio
 {
+  public bool Paused { get; private set; } = false;
+
   private List<Song> Source = new();
   private WaveOut Audio = new();
 
@@ -40,13 +42,21 @@ public class Radio
     Source.Clear();
   }
 
+  public void SetPlaying(bool playing)
+  {
+    Paused = !playing;
+    if (playing) Unpause(); else Pause();
+  }
+
   public void Pause()
   {
+    Paused = true;
     Audio.Pause();
   }
 
   public void Unpause()
   {
+    Paused = false;
     Audio.Play();
   }
 }

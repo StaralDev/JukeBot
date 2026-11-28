@@ -4,7 +4,6 @@ using JukeBot.Engine.Global;
 using JukeBot.Engine.Linkage;
 using JukeBot.Engine.Music;
 using YoutubeExplode;
-using System.Net;
 
 namespace JukeBot.Engine;
 
@@ -28,6 +27,8 @@ class Manager
   {
     MenuLink = menuLink;
     await menuLink.Ready;
+
+    menuLink.SetInstance(Config.Selection, -1);
 
     Logger.Watch();
   }

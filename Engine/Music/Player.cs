@@ -28,6 +28,8 @@ class Player
   public const int MANIFEST_CACHE_DUR = 3600;
   public const int CHANNEL_CACHE_DUR = 3600*4;
 
+  private bool SkipStarted = false;
+
   private TimedCache<string, Channel> ChannelCache = new(CHANNEL_CACHE_DUR);
 
   private Song Active;
@@ -119,6 +121,8 @@ class Player
     Active = next;
     Active.OnFinished += NextSong;
     Active.Start(fade);
+
+    SkipStarted = false;
   }
 
   private async Task LoadPlaylist(LinkInfo form)
@@ -200,6 +204,20 @@ class Player
     }
   }
 
+  public void Reload()
+  {
+    ClearCache();
+    Stop();
+    if (Manager.Session.StateInfo == Game.State.World)
+    {
+      PlayFromSplit(Current);
+    }
+    else
+    {
+      PreloadStart();
+    }
+  }
+
   private async Task RunPreload(LinkInfo next)
   {
     await PreloadRadio(next);
@@ -230,13 +248,31 @@ class Player
         _ = RunPreload(next);
       }
     }
+    else
+    {
+      Console.WriteLine($"Player: Split '{s}' is not included");
+    }
   }
 
   private void NextSong(object s, EventArgs e)
   {
     Debug.WriteLine("Player: Finished! Going to next song...");
+    NextSongRaw();
+  }
+
+  private void NextSongRaw()
+  {
     if (Source is null) return;
     _ = LoadSong(SelectorCache[Source.Link].Extract(), false);
+  }
+
+  public void Skip()
+  {
+    if (Active is null || SkipStarted) return;
+    Debug.WriteLine("Player: Skipping");
+    SkipStarted = true;
+    Stop();
+    NextSongRaw();
   }
 
   public void ClearCache()

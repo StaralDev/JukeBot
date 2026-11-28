@@ -1,5 +1,6 @@
 using JukeBot.Data;
 using JukeBot.Engine.Game;
+using JukeBot.Engine.Global;
 using JukeBot.Engine.Music;
 
 namespace JukeBot.Engine.Global;
@@ -41,11 +42,12 @@ public class SplitDisplay(string n, string id)
   public string Id = id;
 }
 
-public class LinkInfo(string l, bool sh, BackgroundKind b)
-{
+public class LinkInfo(string l, bool sh, BackgroundKind b, RunSplit sp)
+{ 
   public string Link = l;
   public bool Shuffle = sh;
   public BackgroundKind Background = b;
+  public RunSplit Definition = sp;
 }
 
 public class Config
@@ -55,7 +57,7 @@ public class Config
   public string DirectoryBase { get; private set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "JukeBot");
   public string GetDirectory(string n) => Path.Combine(DirectoryBase, n);
 
-  public Dictionary<RunSplit, SplitDisplay> SplitInfo { get; private set; } = new()
+  public static Dictionary<RunSplit, SplitDisplay> SplitInfo { get; private set; } = new()
   {
     [RunSplit.Start] = new("Start", "automatic"),
     [RunSplit.Iron] = new("Obtain Iron Ingot", "rsg.obtain_iron_ingot"),
@@ -83,20 +85,13 @@ public class Config
   private const string TEST_BEATLES = "https://www.youtube.com/watch?v=7uQuX1sOYk4&list=PLYq_mcte9NvDA2Xi5Qjl1DrH5LuDKDlAI";
   private const string TEST_SHORT = "https://www.youtube.com/watch?v=OIqyfozr1IU&list=PLd9KQ5PtN3Vg";
   
+  public List<Instance> Selection = [];
   public Instance Current { get; set; } = new()
   {
     FadeTime = 4,
     Volume = 0.2,
     ExcludeFromCapture = false,
     AnimatedBackgrounds = true,
-    Splits = new() {
-      [RunSplit.Start] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
-      [RunSplit.Nether] = new(TEST_BEATLES, true, BackgroundKind.Split),
-      [RunSplit.Bastion] = new(TEST_BEATLES, true, BackgroundKind.Split),
-      [RunSplit.Fortress] = new(TEST_BEATLES, true, BackgroundKind.Split),
-      [RunSplit.Searching] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
-      [RunSplit.Stronghold] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
-      [RunSplit.End] = new(TEST_PLAYLIST, true, BackgroundKind.Split),
-    },
+    Splits = [],
   };
 }

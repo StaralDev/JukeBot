@@ -10,7 +10,14 @@
     <PublishTrimmed>false</PublishTrimmed>
     <TrimMode>None</TrimMode>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot\**" />
+    <None Include="Interface\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" Version="10.0.*" />
@@ -21,7 +28,8 @@
   </ItemGroup>
 
   <ItemGroup>
-      <None Include="Pages\**\*" CopyToOutputDirectory="PreserveNewest" />
+      <None Include="Interface\**\*" CopyToOutputDirectory="PreserveNewest" />
+      <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
       <None Remove="Resources\**\*" />
       <Content Include="Resources\**\*" CopyToOutputDirectory="PreserveNewest" />
       <Content Update="Objects\**\*" CopyToOutputDirectory="PreserveNewest" />
@@ -32,5 +40,13 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <Target Name="CopyFrameworkToSubfolders" AfterTargets="Publish">
+    <ItemGroup>
+      <FrameworkFiles Include="$(PublishDir)wwwroot\_framework\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FrameworkFiles)" DestinationFolder="$(PublishDir)wwwroot\Menu\_framework\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(FrameworkFiles)" DestinationFolder="$(PublishDir)wwwroot\Widget\_framework\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using JukeBot.Engine.Music;
 
 namespace JukeBot.Engine.Linkage;
