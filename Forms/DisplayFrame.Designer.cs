@@ -39,7 +39,7 @@ partial class DisplayFrame
         // 
         this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new System.Drawing.Size(449, 84);
+        ClientSize = new System.Drawing.Size(449, 91);
         this.Name = "DisplayFrame";
         Text = "JukeBot - Display";
         this.ControlBox = true;
@@ -47,7 +47,7 @@ partial class DisplayFrame
         this.FormScreenCaptureMode = System.Windows.Forms.ScreenCaptureMode.Allow;
         this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
         this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-        this.BackColor = System.Drawing.Color.Black;
+        this.BackColor = System.Drawing.Color.White;
         this.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("$this.BackgroundImage")));
         this.MaximizeBox = false;
         this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));

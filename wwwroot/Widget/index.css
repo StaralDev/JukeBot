@@ -2,21 +2,18 @@ html,
 body {
   box-sizing: border-box;
   background: transparent;
-  margin: 0;
+  margin: 2px;
   overflow: hidden;
-  height: 100%;
+  height: calc(100% - 5px);
   display: flex;
   flex-direction: column;
   pointer-events: none;
+  flex: 1;
+  min-height: 0;
 }
 
 * {
   box-sizing: inherit;
-}
-
-body {
-  flex: 1;
-  min-height: 0;
 }
 
 #app {
@@ -28,7 +25,7 @@ body {
 
 .widget {
   display: block;
-  background-color: transparent;
+  background-color: black;
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;

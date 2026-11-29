@@ -12,3 +12,12 @@
 - Get testers and more feedback
 
 - Improve UI
+
+ - Stroke animation
+
+
+FEEDBACK:
+- Pausing on widget or more visible
+- Barebones
+- Define a "stop split" so you stop at a certain point or it stops the music
+- Windows protected from threat
