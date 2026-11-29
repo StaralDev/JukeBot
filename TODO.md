@@ -5,9 +5,7 @@
 - ~~Save user configurations on device~~
   - ~~And update these whenever a refresh happens or the app closes~~
 
-- Have backgrounds change instantly depending on user instance specification
-
-- Add confirmation popup window for instance and split deletions
+- ~~Add confirmation popup window for instance and split deletions~~
 
 - Finish README.md
 
