@@ -66,15 +66,15 @@ public class Song: IDisposable
 
     if (Manager.AudioCache.Try(source.Id))
     {
-      Debug.WriteLine($"Song ('{Source.Title}'): Using cached audio download");
+      Workspace.Print($"Song ('{Source.Title}'): Using cached audio download");
     }
     else
     {
       string temploc = Path.ChangeExtension(Path.GetTempFileName(), "mp4");
 
-      Debug.WriteLine($"Song ('{Source.Title}'): Waiting for audio download");
+      Workspace.Print($"Song ('{Source.Title}'): Waiting for audio download");
       await Manager.Fetcher.Videos.DownloadAsync(source.Id, temploc, o => o.SetContainer("mp3").SetPreset(ConversionPreset.UltraFast));
-      Debug.WriteLine($"Song ('{Source.Title}'): Recieved audio download");
+      Workspace.Print($"Song ('{Source.Title}'): Recieved audio download");
       
       Manager.AudioCache.Add(source.Id, temploc);
     }
@@ -141,7 +141,7 @@ public class Song: IDisposable
     if (Finished) return;
     Finished = true;
 
-    Debug.WriteLine($"Song ('{Source.Title}'): Finishing");
+    Workspace.Print($"Song ('{Source.Title}'): Finishing");
     OnFinished?.Invoke(this, default);
   }
 
@@ -150,7 +150,7 @@ public class Song: IDisposable
     UseFadeIn = fadeIn;
     Playing = true;
 
-    Debug.WriteLine($"Song ('{Source.Title}'): Started track");
+    Workspace.Print($"Song ('{Source.Title}'): Started track");
     OutwardsTracker.Reset();
     OutwardsTracker.Stop();
  
@@ -160,7 +160,7 @@ public class Song: IDisposable
 
   public void Stop(bool fadeOut = true)
   {
-    Debug.WriteLine($"Song ('{Source.Title}'): Stopped track");
+    Workspace.Print($"Song ('{Source.Title}'): Stopped track");
     UseFadeOut = fadeOut;
     Ending = true;
     FadeOut();

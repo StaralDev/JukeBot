@@ -2,6 +2,7 @@
 @page "/Menu/index.html"
 @using System.Diagnostics
 @using JukeBot.Data
+@using JukeBot.Engine
 @using JukeBot.Engine.Global
 @using JukeBot.Engine.Linkage
 @inject MenuLink Link
@@ -153,6 +154,12 @@
 
   private void DeleteSplit(RunSplit a)
   {
+    DialogResult r = MessageBox.Show(
+      text: "Are you sure you'd like to delete this split?",
+      caption: "Delete Split", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation
+    );
+
+    if (r != DialogResult.Yes) return;
     Current.Splits.Remove(a);
   }
 
@@ -166,6 +173,13 @@
 
   private void DeleteInstance()
   {
+    DialogResult r = MessageBox.Show(
+      text: "Are you sure you'd like to delete this instance?",
+      caption: "Delete Instance", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation
+    );
+
+    if (r != DialogResult.Yes) return;
+
     Selection.Remove(Current);
     if (Selection.Count > 0)
     {
@@ -175,6 +189,8 @@
     {
       Current = null;
     }
+
+    Manager.User.Save();
   }
 
   protected override void OnInitialized()
@@ -198,8 +214,12 @@
 
   private void SetInstance(List<Instance> selection, int current)
   {
-    Selection = selection;
-    if (current != -1) Current = selection[current];
+    _ = InvokeAsync(() =>
+    {
+      Selection = selection;
+      if (current != -1) Current = selection[current];
+      StateHasChanged();
+    });
   }
 
   private void SendInstance()

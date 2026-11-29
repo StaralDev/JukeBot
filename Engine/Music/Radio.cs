@@ -27,7 +27,7 @@ public class Radio
     Sample.AddMixerInput(a.MixSample);
     Source.Add(a);
 
-    Debug.WriteLine($"Radio: Initialized song '{a.Source.Title}'. Reader Format: {a.Reader.WaveFormat}, VolumeSampleProvider Format {a.MixSample.WaveFormat}. (Radio/MixingSampleProvider Format: {Sample.WaveFormat})");
+    Workspace.Print($"Radio: Initialized song '{a.Source.Title}'. Reader Format: {a.Reader.WaveFormat}, VolumeSampleProvider Format {a.MixSample.WaveFormat}. (Radio/MixingSampleProvider Format: {Sample.WaveFormat})");
   }
 
   public void Remove(Song a)

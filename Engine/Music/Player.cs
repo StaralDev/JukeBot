@@ -50,7 +50,7 @@ class Player
     // This is where we add cached songs that had to wait until a selector loaded
     if (SongCacheDelay.Remove(form.Link)) 
     {
-      Debug.WriteLine($"Player: (Background) '{form.Link}' has audio to preload...");
+      Workspace.Print($"Player: (Background) '{form.Link}' has audio to preload...");
       _ = PreloadAudio(form);
     }
   }
@@ -71,13 +71,13 @@ class Player
         },
       });
 
-      Debug.WriteLine($"Player: Waiting for channel image URL");
+      Workspace.Print($"Player: Waiting for channel image URL");
       chan = await Manager.Fetcher.Channels.GetAsync(v.Author.ChannelId);
-      Debug.WriteLine($"Player: Recieved channel image URL");
+      Workspace.Print($"Player: Recieved channel image URL");
     }
     else
     {
-      Debug.WriteLine($"Player: Used cached channel image URL");
+      Workspace.Print($"Player: Used cached channel image URL");
     }
     
     Manager.WidgetLink.UpdateSongPresentation(new()
@@ -105,13 +105,13 @@ class Player
       v = next.Source;
 
       _ = LoadWidgetInfo(next.Source);
-      Debug.WriteLine($"Player: Using preloaded song '{v.Title}'");
+      Workspace.Print($"Player: Using preloaded song '{v.Title}'");
     }
     else
     {
       _ = LoadWidgetInfo(v);
       
-      Debug.WriteLine($"Player: Attempting load song '{v.Title}'");
+      Workspace.Print($"Player: Attempting load song '{v.Title}'");
       next = await Song.Async(v);
     }
 
@@ -127,9 +127,9 @@ class Player
 
   private async Task LoadPlaylist(LinkInfo form)
   {
-    Debug.WriteLine($"Player: Waiting for requested playlist '{form.Link}'");
+    Workspace.Print($"Player: Waiting for requested playlist '{form.Link}'");
     await RequestPlaylist(form);
-    Debug.WriteLine($"Player: Recieved requested playlist '{form.Link}'");
+    Workspace.Print($"Player: Recieved requested playlist '{form.Link}'");
 
     _ = LoadSong(SelectorCache[form.Link].Extract());
   }
@@ -138,7 +138,7 @@ class Player
   {
     Source = form;
 
-    Debug.WriteLine($"Player: Radio input from '{form.Link}' playlist form; Shuffle: {form.Shuffle}.");
+    Workspace.Print($"Player: Radio input from '{form.Link}' playlist form; Shuffle: {form.Shuffle}.");
     if (SelectorCache.TryGetValue(form.Link, out ISongSelector next))
       _ = LoadSong(next.Extract());
     else
@@ -149,23 +149,23 @@ class Player
   {
     if (SelectorCache.ContainsKey(form.Link))
     {
-      Debug.WriteLine($"Player: (Background) Using cached preload for playlist '{form.Link}'");
+      Workspace.Print($"Player: (Background) Using cached preload for playlist '{form.Link}'");
       return;
     }
     else if (SelectorAttempts.Contains(form.Link))
     {
-      Debug.WriteLine($"Player: (Background) Already waiting for playlist '{form.Link}'; will not preload");
+      Workspace.Print($"Player: (Background) Already waiting for playlist '{form.Link}'; will not preload");
       return;
     }
-    Debug.WriteLine($"Player: (Background) Waiting for preloaded playlist '{form.Link}'");
+    Workspace.Print($"Player: (Background) Waiting for preloaded playlist '{form.Link}'");
     await RequestPlaylist(form);
-    Debug.WriteLine($"Player: (Background) Recieved preloaded playlist '{form.Link}'");
+    Workspace.Print($"Player: (Background) Recieved preloaded playlist '{form.Link}'");
   }
 
   public async Task PreloadAudio(LinkInfo form)
   {
     if (SongCacheDelay.Contains(form.Link)) return;
-    Debug.WriteLine($"Player: (Background) Preloading song belonging to '{form.Link}'");
+    Workspace.Print($"Player: (Background) Preloading song belonging to '{form.Link}'");
     
     // If the Selector has already been loaded, we're good and can add the new song
     // to the cache. If it isn't, that means we'll have to wait for it to be loaded
@@ -175,7 +175,7 @@ class Player
     if (SelectorCache.TryGetValue(form.Link, out ISongSelector s))
     {
       IVideo v = s.Extract();
-      Debug.WriteLine($"Player: (Background) selector exists; preloading '{v.Title}' under queue '{form.Link}'");
+      Workspace.Print($"Player: (Background) selector exists; preloading '{v.Title}' under queue '{form.Link}'");
       Song next = await Song.Async(v);
       if (!SongCache.TryGetValue(form.Link, out Queue<Song> ls))
       {
@@ -186,7 +186,7 @@ class Player
     }
     else if (SelectorAttempts.Contains(form.Link))
     {
-      Debug.WriteLine("Player: (Background) selector does not exist yet; waiting to preload");
+      Workspace.Print("Player: (Background) selector does not exist yet; waiting to preload");
       SongCacheDelay.Add(form.Link);
     }
   }
@@ -256,7 +256,7 @@ class Player
 
   private void NextSong(object s, EventArgs e)
   {
-    Debug.WriteLine("Player: Finished! Going to next song...");
+    Workspace.Print("Player: Finished! Going to next song...");
     NextSongRaw();
   }
 
@@ -269,7 +269,7 @@ class Player
   public void Skip()
   {
     if (Active is null || SkipStarted) return;
-    Debug.WriteLine("Player: Skipping");
+    Workspace.Print("Player: Skipping");
     SkipStarted = true;
     Stop();
     NextSongRaw();

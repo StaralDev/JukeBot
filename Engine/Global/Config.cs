@@ -42,14 +42,6 @@ public class SplitDisplay(string n, string id)
   public string Id = id;
 }
 
-public class LinkInfo(string l, bool sh, BackgroundKind b, RunSplit sp)
-{ 
-  public string Link = l;
-  public bool Shuffle = sh;
-  public BackgroundKind Background = b;
-  public RunSplit Definition = sp;
-}
-
 public class Config
 {
   public string Root = "";

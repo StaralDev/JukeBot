@@ -8,15 +8,25 @@
     <ImplicitUsings>enable</ImplicitUsings>
 
     <PublishTrimmed>false</PublishTrimmed>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
     <TrimMode>None</TrimMode>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishDir>./publish/JukeBot</PublishDir>
   </PropertyGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\**" />
-    <None Include="Interface\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="publish\**" />
+    <Content Remove="publish\**" />
+    <None Remove="publish\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,17 +38,13 @@
   </ItemGroup>
 
   <ItemGroup>
-      <None Include="Interface\**\*" CopyToOutputDirectory="PreserveNewest" />
-      <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
-      <None Remove="Resources\**\*" />
-      <Content Include="Resources\**\*" CopyToOutputDirectory="PreserveNewest" />
-      <Content Update="Objects\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Interface\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="Resources\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="ffmpeg.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <None Include="ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <Target Name="CopyFrameworkToSubfolders" AfterTargets="Publish">

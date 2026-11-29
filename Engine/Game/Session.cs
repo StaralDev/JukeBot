@@ -66,6 +66,6 @@ public class Session
   public void ProgressChanged()
   {
     RunSplit? split = Progress.Now();
-    Debug.WriteLine($"/!\\ Session: Player is now at split '{(split is not null ? split : "STARTED")}'; updating!");
+    Workspace.Print($"/!\\ Session: Player is now at split '{(split is not null ? split : "STARTED")}'; updating!");
   }
 }

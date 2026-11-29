@@ -22,13 +22,17 @@ class Manager
   public static MenuLink MenuLink { get; private set; }
 
   public static FileCache AudioCache { get; private set; } = new(Config.GetDirectory("Audio"));
+  public static User User { get; private set; } = new();
 
   public static async Task StartMenu(MenuLink menuLink)
   {
+    Workspace.Refresh();
+    User.Load();
+
     MenuLink = menuLink;
     await menuLink.Ready;
 
-    menuLink.SetInstance(Config.Selection, -1);
+    menuLink.SetInstance(Config.Selection, Config.Selection.IndexOf(Config.Current));
 
     Logger.Watch();
   }

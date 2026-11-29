@@ -1,0 +1,69 @@
+using System.Xml;
+using System.Xml.Serialization;
+using JukeBot.Data;
+
+namespace JukeBot.Engine.Game;
+
+public class User: IDisposable
+{
+  private static string DataPath => Path.Combine(Manager.Config.GetDirectory("Data"), "User.xml");
+  private readonly XmlSerializer Serializer = new(typeof(DataGroup));
+
+  private System.Threading.Timer SavePoller;
+  private readonly XmlWriterSettings Settings = new()
+  {
+    Indent = true,
+  };
+
+  private void StartSaveCycle()
+  {
+    SavePoller = new((e) => AutoSave(), null, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(5));
+  }
+
+  public void Load()
+  {
+    if (!File.Exists(DataPath)) return;
+    StringReader reader = new(File.ReadAllText(DataPath));
+    DataGroup f = (DataGroup)Serializer.Deserialize(reader);
+    
+    Manager.Config.Selection = f.Selection;
+    if (f.Current != -1) Manager.Config.Current = Manager.Config.Selection[f.Current];
+
+    StartSaveCycle();
+  }
+
+  public void Save()
+  {
+    Workspace.Print("User: Saving configuration");
+    SaveRaw();
+  }
+
+  private void AutoSave()
+  {
+    Workspace.Print("User: Auto-saving");
+    SaveRaw();
+  }
+
+  private void SaveRaw()
+  {
+    int c = Manager.Config.Selection.IndexOf(Manager.Config.Current);
+
+    DataGroup data = new() {
+      Selection = Manager.Config.Selection,
+      Current = c,
+    };
+
+    StringWriter writer = new();
+    XmlWriter xml = XmlWriter.Create(writer, Settings);
+
+    Serializer.Serialize(xml, data);
+
+    Directory.CreateDirectory(Manager.Config.GetDirectory("Data"));
+    File.WriteAllText(DataPath, writer.ToString());
+  }
+
+  public void Dispose()
+  {
+    SavePoller.Dispose();
+  }
+}

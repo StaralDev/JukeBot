@@ -46,7 +46,7 @@ public class FileCache
     string p = PathFromId(id);
     FileInfo oldf = new(oldp);
 
-    Debug.WriteLine($"FileCache: {Size:N0}+{oldf.Length:N0} = {Size+oldf.Length:N0} > {Max:N0}: {Size + oldf.Length > Max}");
+    Workspace.Print($"FileCache: {Size:N0}+{oldf.Length:N0} = {Size+oldf.Length:N0} > {Max:N0}: {Size + oldf.Length > Max}");
     if (Size + oldf.Length > Max)
     {
       // Older DateTimes are earlier in the list
@@ -76,7 +76,7 @@ public class FileCache
       }
     } 
 
-    Debug.WriteLine($"FileCache: Moved '{oldp}' to '{p}'");
+    Workspace.Print($"FileCache: Moved '{oldp}' to '{p}'");
     File.Move(oldp, p);
 
     UpdateRecency();

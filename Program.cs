@@ -10,5 +10,6 @@ static class Program
   {
     ApplicationConfiguration.Initialize();
     Application.Run(new MenuFrame());
+    Manager.User.Save();
   }
 }

@@ -24,7 +24,7 @@ public class PlaylistLinear(): ISongSelector
   {
     if (Videos.Count == 0)
     {
-      System.Diagnostics.Debug.WriteLine("Cannot extract a song from an empty playlist.");
+      Workspace.Print("Cannot extract a song from an empty playlist.");
       return null;
     }
 

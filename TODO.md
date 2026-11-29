@@ -1,9 +1,9 @@
-- Build-only errors
-  - No backgrounds (likely a local files issue, check copying and where source references)
-  - No music at all (possibly a permissions issue for the local cache files. Are they being created? Where do logs go? May need to redirect `Debug.WriteLine`)
+- ~~Build-only errors~~
+  - ~~No backgrounds (likely a local files issue, check copying and where source references)~~
+  - ~~No music at all (possibly a permissions issue for the local cache files. Are they being created? Where do logs go? May need to redirect `Workspace.Print`)~~
 
-- Save user configurations on device
-  - And update these whenever a refresh happens or the app closes
+- ~~Save user configurations on device~~
+  - ~~And update these whenever a refresh happens or the app closes~~
 
 - Have backgrounds change instantly depending on user instance specification
 

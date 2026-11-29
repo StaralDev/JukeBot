@@ -16,6 +16,8 @@ public class MenuLink
     Manager.Config.Selection = selection;
     Manager.Config.Current = selection[current];
     Manager.Player.Reload();
+
+    Manager.User.Save();
   }
 
   public void SetPlaying(bool playing)
