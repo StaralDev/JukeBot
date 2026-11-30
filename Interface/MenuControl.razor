@@ -28,71 +28,73 @@
     </details>
   </div>
 
-  @if (Current is not null)
-  {
-    <div class="option-block">
-      <div class="option-box-outer">
-        <div class="option-label">Instance Name</div>
-        <input @bind="Current.Name" class="option-input" type="text" maxlength="20" placeholder="Max: 20 chars">
-      </div>
-      <div class="option-box-outer">
-        <div class="option-label">Audio Fade Duration</div>
-        <input @bind="Current.FadeTime" class="option-input" type="number" min="0" max="10" maxlength="20" placeholder="0">
-      </div>
-      <div class="option-box-outer">
-        <div class="option-label">Volume</div>
-        <input @bind="Current.Volume" class="option-input" type="range" min="0" max="2" step="any">
-      </div>
+  <div class="content-block">
+    @if (Current is not null)
+    {
+      <div class="option-block">
+        <div class="option-box-outer">
+          <div class="option-label">Instance Name</div>
+          <input @bind="Current.Name" class="option-input" type="text" maxlength="20" placeholder="Max: 20 chars">
+        </div>
+        <div class="option-box-outer">
+          <div class="option-label">Audio Fade Duration</div>
+          <input @bind="Current.FadeTime" class="option-input" type="number" min="0" max="10" maxlength="20" placeholder="0">
+        </div>
+        <div class="option-box-outer">
+          <div class="option-label">Volume</div>
+          <input @bind="Current.Volume" class="option-input" type="range" min="0" max="2" step="any">
+        </div>
 
-      <hr>
+        <hr>
 
-      <button class="icon-button-outer" style="width: calc(100% - 32px); --color-override: rgb(24, 124, 255);" 
-      @onclick="NewSplit"><div class="text-button" style="color: rgb(255, 255, 255);">Create New Split</div></button>
-      
-      @foreach (KeyValuePair<RunSplit, LinkInfo> split in Current.Splits)
-      {
-        <div class="split-box">
-          <div class="split-border">
-            <div class="vert-container">
-              <div class="option-box-outer">
-                <div class="option-label">Play With:</div>
-                <select @bind="split.Value.Definition" @bind:after="ResortSplits">
-                  @foreach (RunSplit s in AvailableSplits(split.Key))
-                  {
-                    <option value="@s">@Config.SplitInfo[s].Name</option>
-                  }
-                </select>
+        <button class="icon-button-outer" style="width: calc(100% - 32px); --color-override: rgb(24, 124, 255);" 
+        @onclick="NewSplit"><div class="text-button" style="color: rgb(255, 255, 255);">Create New Split</div></button>
+        
+        @foreach (KeyValuePair<RunSplit, LinkInfo> split in Current.Splits)
+        {
+          <div class="split-box">
+            <div class="split-border">
+              <div class="vert-container">
+                <div class="option-box-outer">
+                  <div class="option-label">Play With:</div>
+                  <select @bind="split.Value.Definition" @bind:after="ResortSplits">
+                    @foreach (RunSplit s in AvailableSplits(split.Key))
+                    {
+                      <option value="@s">@Config.SplitInfo[s].Name</option>
+                    }
+                  </select>
+                </div>
+                <div class="option-box-outer">
+                  <div class="option-label">Playlist Link</div>
+                  <input @bind="split.Value.Link" class="option-input" type="text" maxlength="100" placeholder="youtube.com/playlist...">
+                </div>
               </div>
-              <div class="option-box-outer">
-                <div class="option-label">Playlist Link</div>
-                <input @bind="split.Value.Link" class="option-input" type="text" maxlength="100" placeholder="youtube.com/playlist...">
+              <div class="vert-container">
+                <div class="option-box-outer-short">
+                  <div class="option-label-check">Shuffle <input class="option-input-check" @bind="split.Value.Shuffle" type="checkbox"></div>
+                </div>
+                <div class="option-box-outer-short">
+                  <div class="option-label">Background <select @bind="split.Value.Background">
+                    @foreach (BackgroundKind k in Enum.GetValues<BackgroundKind>())
+                    {
+                      <option value="@k">@k.ToString()</option>
+                    }
+                  </select></div>
+                </div>
               </div>
+              <button class="icon-button-outer" style="--color-override: rgb(255, 39, 39); --color-mix-percent: 10;" 
+              @onclick="() => DeleteSplit(split.Key)"><div class="text-button" style="color: rgb(255, 255, 255);">Delete</div></button>
             </div>
-            <div class="vert-container">
-              <div class="option-box-outer-short">
-                <div class="option-label-check">Shuffle <input class="option-input-check" @bind="split.Value.Shuffle" type="checkbox"></div>
-              </div>
-              <div class="option-box-outer-short">
-                <div class="option-label">Background <select @bind="split.Value.Background">
-                  @foreach (BackgroundKind k in Enum.GetValues<BackgroundKind>())
-                  {
-                    <option value="@k">@k.ToString()</option>
-                  }
-                </select></div>
-              </div>
-            </div>
-            <button class="icon-button-outer" style="--color-override: rgb(255, 39, 39); --color-mix-percent: 10;" 
-            @onclick="() => DeleteSplit(split.Key)"><div class="text-button" style="color: rgb(255, 255, 255);">Delete</div></button>
-          </div>
-        </div> 
-      }
+          </div> 
+        }
 
-      <hr>
+        <hr>
 
-      <button class="icon-button-outer" style="--color-override: rgb(255, 39, 39); --color-mix-percent: 10; width: calc(100% - 32px);" 
-      @onclick="DeleteInstance"><div class="text-button" style="color: rgb(255, 255, 255);">Delete Instance</div></button> 
-    </div>
-  }
+        <button class="icon-button-outer" style="--color-override: rgb(255, 39, 39); --color-mix-percent: 10; width: calc(100% - 32px);" 
+        @onclick="DeleteInstance"><div class="text-button" style="color: rgb(255, 255, 255);">Delete Instance</div></button> 
+      </div>
+    }
+  </div>
 
 </main>
 

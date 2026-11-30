@@ -15,8 +15,7 @@ body {
   display: flex;
   flex-direction: column;
   margin: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 #app {
@@ -39,7 +38,6 @@ button {
 
 .topbar {
   margin-top: 2px;
-  margin-bottom: 16px;
 
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
@@ -54,6 +52,15 @@ button {
   text-align: center;
 
   outline: 2px solid rgb(218, 218, 218);
+}
+
+.content-block {
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  display: block;
+  width: 100%;
+  height: calc(100vh - 32px);
 }
 
 .icon-button-outer {
