@@ -123,6 +123,10 @@ public partial class DisplayFrame : Form
   protected override void WndProc(ref Message message)
   {
     Screen monitor = Screen.FromControl(this);
+    Rectangle space = monitor.WorkingArea;
+
+    Point max = new(space.Right-Width, space.Bottom-Height);
+
     switch (message.Msg)
     {
       // Makes sure you don't move the window off of your screen;
@@ -131,8 +135,8 @@ public partial class DisplayFrame : Form
       // 2. You may want to drag the app onto a seperate monitor
       case WM_EXITSIZEMOVE:
         Location = new(
-          Math.Clamp(Location.X, 0, monitor.WorkingArea.Width-Width), 
-          Math.Clamp(Location.Y, 0, monitor.WorkingArea.Height-Height)
+          Math.Max(space.Left, Math.Min(Left, max.X)),
+          Math.Max(space.Top, Math.Min(Top, max.Y))
         );
         break;
 
