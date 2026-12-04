@@ -97,7 +97,6 @@ class Player
 
   private async Task LoadSong(IVideo v, bool fade = true)
   {
-
     Song next;
     if (SongCache.TryGetValue(Source.Link, out Queue<Song> ls) && ls.Count > 0)
     {
@@ -232,6 +231,22 @@ class Player
     }
   }
 
+  private static bool GetNextSplit(int j, out LinkInfo next)
+  {
+    SortedList<RunSplit, LinkInfo> splits = Manager.Config.Current.Splits;
+    for (int i = j+1; i < splits.Count; i++)
+    {
+      LinkInfo tr = splits.GetValueAtIndex(i);
+      if (tr.Stop) continue;
+
+      next = tr;
+      return true;
+    }
+
+    next = default;
+    return false;
+  }
+
   public void PlayFromSplit(RunSplit s)
   {
     Current = s;
@@ -239,12 +254,11 @@ class Player
     Console.WriteLine($"Player: Attempting set radio");
     if (splits.TryGetValue(s, out LinkInfo val))
     {
-      SetRadio(val);
+      if (!val.Stop) SetRadio(val);
 
       int nexti = splits.IndexOfKey(s);
-      if (nexti != -1 && nexti+1 < splits.Count)
+      if (GetNextSplit(nexti, out LinkInfo next))
       {
-        LinkInfo next = splits.GetValueAtIndex(nexti+1);
         _ = RunPreload(next);
       }
     }

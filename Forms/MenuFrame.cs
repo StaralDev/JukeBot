@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using JukeBot.Data;
 using JukeBot.Engine;
 using JukeBot.Engine.Linkage;
@@ -9,9 +10,26 @@ namespace JukeBot;
 
 public partial class MenuFrame : Form
 {
+  private const int DWMWA_CAPTION_COLOR = 35;
+  private const int DWMWA_TEXT_COLOR = 36;
+
+  [DllImport("dwmapi.dll", PreserveSig = true)]
+  private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+  private void SetStyle(Color backgroundColor, Color textColor)
+  {
+    int bgColorBgr = (backgroundColor.B << 16) | (backgroundColor.G << 8) | backgroundColor.R;
+    int textColorBgr = (textColor.B << 16) | (textColor.G << 8) | textColor.R;
+
+    _ = DwmSetWindowAttribute(Handle, DWMWA_CAPTION_COLOR, ref bgColorBgr, Marshal.SizeOf(bgColorBgr));
+    _ = DwmSetWindowAttribute(Handle, DWMWA_TEXT_COLOR, ref textColorBgr, Marshal.SizeOf(textColorBgr));
+  }
+
   public MenuFrame()
   {
     InitializeComponent();
+    SetStyle(Color.FromArgb(14, 12, 21), Color.White);
+
     new DisplayFrame().Show();
 
     var services = new ServiceCollection();

@@ -6,21 +6,26 @@ namespace JukeBot.Data;
 public class LinkInfo
 { 
   public LinkInfo() {}
-  public LinkInfo(string l, bool sh, BackgroundKind b, RunSplit sp)
+  public LinkInfo(RunSplit where)
   {
-    Link = l;
-    Shuffle = sh;
-    Background = b;
-    Definition = sp;
+    Definition = where;
   }
 
-
   [XmlAttribute("link")]
-  public string Link;
+  public string Link = "";
+
   [XmlAttribute("shuffle")]
-  public bool Shuffle;
+  public bool Shuffle = true;
+
+  [XmlAttribute("loop")]
+  public bool Loop = true;
+  
+  [XmlAttribute("stop")]
+  public bool Stop = false;
+
   [XmlAttribute("background")]
-  public BackgroundKind Background;
+  public BackgroundKind Background = BackgroundKind.Split;
+  
   [XmlAttribute("definition")]
   public RunSplit Definition;
 }
