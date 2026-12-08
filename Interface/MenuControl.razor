@@ -12,13 +12,20 @@
     <button class="icon-button-outer" @onclick="SendInstance"><div class="text-button">Refresh</div></button>
     <button class="icon-button-outer" @onclick="Skip"><p class="icon-button" style="--icon: url('https://appassets.local/Resources/Icons/skip.png')"></p></button>
     <button class="icon-button-outer" @onclick="TogglePlay"><p class="icon-button" style="--icon: url('https://appassets.local/Resources/Icons/@PlayStyle')"></p></button>
+        
     <details open="@ShowInstances" class="instance-section">
       <summary @onclick="ToggleViewInstances" @onclick:preventDefault class="instance-summary"><span class="dropdown-span"><span style="font-style: italic;">@CurrentName</span></span></summary>
       <div class="dropdown-block">
         @foreach (Instance element in Selection)
         {
           <button @onclick="() => SetInstanceFromName(element.Name)" class="dropdown-element">
-            <div>@element.Name</div>
+            @if (element == Current) {
+              <div>• @element.Name</div>
+            }
+            else
+            {
+              <div>@element.Name</div>
+            }
           </button>
         }
         <button @onclick="CreateInstance" class="dropdown-element">
@@ -29,6 +36,13 @@
   </div>
 
   <div class="content-block">
+    @if (MenuFrame.Active is not null)
+    {
+      <p class="option-label-check-top">Exclude From Display <input class="option-input-check" @bind="MenuFrame.Active.ExcludeFromDisplay" type="checkbox"></p>
+    }
+    
+    <hr>
+    
     @if (Current is not null)
     {
       <div class="option-block">
@@ -104,6 +118,19 @@
 
         <button class="icon-button-outer" style="--pop-override: var(--C-pop-destroy); width: calc(100% - 32px);" 
         @onclick="DeleteInstance"><div class="text-button" style="color: rgb(255, 255, 255);">Delete Instance</div></button> 
+      </div>
+    }
+    else
+    {
+      <div class="paragraph-box">
+        <div class="split-border">
+          <p class="spiel">Welcome to JukeBot!
+
+            Create a new Instance in the dropdown on the top right feel free to assign YouTube playlists for your splits.
+
+            If you're planning on streaming, try enabling Exclude From Display, which hides the window from screen capturing (e.g. OBS, screenshots)
+          </p>
+        </div>
       </div>
     }
   </div>

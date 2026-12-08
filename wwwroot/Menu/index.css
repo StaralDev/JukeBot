@@ -25,12 +25,15 @@
   --C-pop-destroy: rgb(255, 37, 99);
   --C-pop-edit: rgb(47, 255, 127);
   --C-pop-inspect: color-mix(in oklch, var(--C-base-tint) 30%, #ffffff 40%, var(--C-pop-edit) 30%);
+
+  --C-text: #ffffff;
+  --C-text-dark: #cbcdf0;
 }
 
 * {
   font-family: 'Mukta Vaani', sans-serif;
   font-weight: 200;
-  color: white;
+  color: var(--C-text);
 }
 
 hr {
@@ -85,6 +88,8 @@ button {
   text-decoration: none;
   list-style-type: none;
   text-align: center;
+  justify-content: right;
+  justify-items: right;
   
   background-color: var(--C-base-topbar);
   outline: 1px solid var(--C-base-stroke);
@@ -269,6 +274,13 @@ details[open] .dropdown-span::after {
   vertical-align: top;
 }
 
+.option-label-check-top {
+  user-select: none;
+  height: auto;
+  width: 100%;
+  margin-left: 10px;
+}
+
 input {
   background-color: var(--C-base-entry);
   box-shadow: none;
@@ -312,6 +324,17 @@ input:hover:not(:focus) {
   flex-direction: row;
   align-items: center;
   gap: 12px;
+}
+
+.paragraph-box {
+  padding: 8px;
+  width: calc(100% - 16px);
+}
+
+.spiel {
+  text-align: center;
+  white-space: pre-line;
+  color: var(--C-text-dark);
 }
 
 .split-box {

@@ -1,9 +1,6 @@
 using JukeBot.Engine.Music.SongSelector;
-using YoutubeExplode;
 using YoutubeExplode.Videos;
-using YoutubeExplode.Videos.Streams;
 using JukeBot.Data;
-using System.Diagnostics;
 using YoutubeExplode.Channels;
 using JukeBot.Engine.Global;
 
@@ -276,7 +273,7 @@ class Player
 
   private void NextSongRaw()
   {
-    if (Source is null) return;
+    if (Source is null || !Source.Loop) return;
     _ = LoadSong(SelectorCache[Source.Link].Extract(), false);
   }
 

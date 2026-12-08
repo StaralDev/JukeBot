@@ -10,11 +10,30 @@ namespace JukeBot;
 
 public partial class MenuFrame : Form
 {
+  public static MenuFrame Active;
+
+  private const uint WDA_NONE = 0x00000000;
+  private const uint WDA_EXCLUDEFROMDISPLAY = 0x00000011;
+
   private const int DWMWA_CAPTION_COLOR = 35;
   private const int DWMWA_TEXT_COLOR = 36;
 
+  private bool _ExcludeFromDisplay = false;
+  public bool ExcludeFromDisplay
+  {
+    get => _ExcludeFromDisplay;
+    set
+    {
+      _ExcludeFromDisplay = value;
+      SetExclude(_ExcludeFromDisplay);
+    }
+  }
+
   [DllImport("dwmapi.dll", PreserveSig = true)]
   private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+  [DllImport("user32.dll", SetLastError = true)]
+  private static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint dwAffinity);
 
   private void SetStyle(Color backgroundColor, Color textColor)
   {
@@ -25,8 +44,16 @@ public partial class MenuFrame : Form
     _ = DwmSetWindowAttribute(Handle, DWMWA_TEXT_COLOR, ref textColorBgr, Marshal.SizeOf(textColorBgr));
   }
 
+  public void SetExclude(bool vis)
+  {
+    uint affinity = vis ? WDA_EXCLUDEFROMDISPLAY : WDA_NONE;
+    SetWindowDisplayAffinity(Handle, affinity);
+  }
+
   public MenuFrame()
   {
+    Active = this;
+
     InitializeComponent();
     SetStyle(Color.FromArgb(14, 12, 21), Color.White);
 

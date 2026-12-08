@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Xml;
 using System.Xml.Serialization;
 using JukeBot.Data;
@@ -6,7 +7,7 @@ namespace JukeBot.Engine.Game;
 
 public class User: IDisposable
 {
-  private static string DataPath => Path.Combine(Manager.Config.GetDirectory("Data"), "User.xml");
+  private string DataPath => Path.Combine(Manager.Config.GetDirectory("Data"), "User.xml");
   private readonly XmlSerializer Serializer = new(typeof(DataGroup));
 
   private System.Threading.Timer SavePoller;
@@ -26,6 +27,7 @@ public class User: IDisposable
     StringReader reader = new(File.ReadAllText(DataPath));
     DataGroup f = (DataGroup)Serializer.Deserialize(reader);
     
+    MenuFrame.Active.ExcludeFromDisplay = f.Global.ExcludeFromDisplay;
     Manager.Config.Selection = f.Selection;
     if (f.Current != -1) Manager.Config.Current = Manager.Config.Selection[f.Current];
 
@@ -51,6 +53,10 @@ public class User: IDisposable
     DataGroup data = new() {
       Selection = Manager.Config.Selection,
       Current = c,
+      Global = new()
+      {
+        ExcludeFromDisplay = MenuFrame.Active.ExcludeFromDisplay,
+      }
     };
 
     StringWriter writer = new();
