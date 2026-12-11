@@ -50,14 +50,42 @@
           <div class="option-label">Instance Name</div>
           <input @bind="Current.Name" class="option-input" type="text" maxlength="20" placeholder="Max: 20 chars">
         </div>
-        <div class="option-box-outer">
-          <div class="option-label">Audio Fade Duration</div>
-          <input @bind="Current.FadeTime" class="option-input" type="number" min="0" max="10" maxlength="20" placeholder="0">
+
+        <div class="vert-container" style="width: calc(100% - 24px);">
+          <div class="width-container">
+            
+            <div class="option-box-outer">
+              <div class="option-label">Audio Fade Duration</div>
+              <input @bind="Current.FadeTime" class="option-input" type="number" min="0" max="10" maxlength="20" placeholder="0">
+            </div>
+
+            <div class="option-box-outer">
+              <div class="option-label">Volume</div>
+              <input @bind="Current.Volume" class="option-input" type="range" min="0" max="2" step="any">
+            </div>
+          
+          </div>
+
+          <div class="width-container">
+            
+            <div class="option-box-outer-short">
+              <div class="option-label-check">Auto Deafen <input class="option-input-check" @bind="Current.AutoDeafenEnabled" type="checkbox"></div>
+            </div>
+
+            @if (Current.AutoDeafenEnabled)
+            {
+              <select @bind="Current.AutoDeafenWhere">
+                @foreach (RunSplit s in Enum.GetValues(typeof(RunSplit)))
+                {
+                  <option value="@s">@Config.SplitInfo[s].Name</option>
+                }
+              </select>
+              <p class="note">Warning: Per <a href="https://mc.sr/rules/rules_v9.pdf">Minecraft: Java Edition Speedrunning Rules V9</a>, this keybind may NOT be used for anything inside of Minecraft.</p>
+            }
+          
+          </div>
         </div>
-        <div class="option-box-outer">
-          <div class="option-label">Volume</div>
-          <input @bind="Current.Volume" class="option-input" type="range" min="0" max="2" step="any">
-        </div>
+        
 
         <hr>
 

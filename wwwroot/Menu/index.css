@@ -24,16 +24,22 @@
   --C-pop-create: rgb(37, 204, 255);
   --C-pop-destroy: rgb(255, 37, 99);
   --C-pop-edit: rgb(47, 255, 127);
+  --C-pop-interact: rgb(17, 226, 199);
   --C-pop-inspect: color-mix(in oklch, var(--C-base-tint) 30%, #ffffff 40%, var(--C-pop-edit) 30%);
 
   --C-text: #ffffff;
   --C-text-dark: #cbcdf0;
+  --C-text-darker: #7a7c9a;
 }
 
 * {
   font-family: 'Mukta Vaani', sans-serif;
   font-weight: 200;
   color: var(--C-text);
+}
+
+a {
+  color: var(--C-pop-interact);
 }
 
 hr {
@@ -307,7 +313,7 @@ input:hover:not(:focus) {
 } 
 
 .option-input-long {
-  width: 500px;
+  width: calc(100vw - 58px);
 }
 
 .option-input-check {
@@ -326,6 +332,13 @@ input:hover:not(:focus) {
   gap: 12px;
 }
 
+.width-container {
+  display: flex;
+  height: auto;
+  flex-direction: column;
+  width: 200px;
+}
+
 .paragraph-box {
   padding: 8px;
   width: calc(100% - 16px);
@@ -337,8 +350,16 @@ input:hover:not(:focus) {
   color: var(--C-text-dark);
 }
 
+.note {
+  white-space: pre-line;
+  color: var(--C-text-darker);
+  font-size: small;
+}
+
 .split-box {
-  padding: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  width: calc(100% - 24px);
   display: flex;
 }
 
@@ -348,7 +369,7 @@ input:hover:not(:focus) {
   outline: 1px solid var(--C-base-stroke-light);
   border-radius: 8px;
   background-color: var(--C-base-block);
-  width: auto;
+  width: calc(100% - 12px);
   height: 100%;
   flex-direction: column;
   grid-auto-flow: column;

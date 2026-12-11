@@ -18,9 +18,13 @@ public class Instance
   [XmlAttribute("animated_backgrounds")]
   public bool AnimatedBackgrounds { get; set; } = true;
 
+  [XmlAttribute("auto_deafen_enabled")]
+  public bool AutoDeafenEnabled { get; set; } = false;
+  [XmlAttribute("auto_deafen_where")]
+  public RunSplit AutoDeafenWhere { get; set; } = RunSplit.Start;
+
   [XmlIgnore]
   public SortedList<RunSplit, LinkInfo> Splits { get; set; } = [];
-
   [XmlElement("splits")]
   public List<LinkInfo> SplitsList
   {

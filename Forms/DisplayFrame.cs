@@ -44,15 +44,10 @@ public partial class DisplayFrame : Form
   [return: MarshalAs(UnmanagedType.Bool)]
   private static extern bool TrackMouseEvent(ref TrackMouseEventData eventTrack);
 
-
-
   public DisplayFrame()
   {
     InitializeComponent();
-
-    // This program is a VIRUS
-    // you can't CLOSE THE WINDOW >:]
-    FormClosing += (o, e) => e.Cancel = true;
+    FormClosing += (o, e) => MenuFrame.Active.Close();
 
     var services = new ServiceCollection();
     services.AddWindowsFormsBlazorWebView();
