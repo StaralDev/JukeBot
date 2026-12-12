@@ -38,6 +38,6 @@ public class Background
     if (selection is null) return "";
     int i = SimpleHash(name) % selection.Count;
 
-    return $"https://appassets.local/Resources/{kind}/{selection[i]}.png";
+    return $"https://appassets.local/Resources/Backgrounds/{kind}/{selection[i]}.png";
   }
 }
