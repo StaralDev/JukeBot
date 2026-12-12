@@ -1,11 +1,13 @@
 @page "/"
 @page "/Menu/index.html"
-@using System.Diagnostics
 @using JukeBot.Data
 @using JukeBot.Engine
 @using JukeBot.Engine.Global
 @using JukeBot.Engine.Linkage
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
 @inject MenuLink Link
+@inject IJSRuntime JS
 
 <main>
   <div class="topbar">
@@ -51,7 +53,7 @@
           <input @bind="Current.Name" class="option-input" type="text" maxlength="20" placeholder="Max: 20 chars">
         </div>
 
-        <div class="vert-container" style="width: calc(100% - 24px);">
+        <div class="vert-container" style="width: calc(100% - 24px); height: 200px;">
           <div class="width-container">
             
             <div class="option-box-outer">
@@ -74,12 +76,38 @@
 
             @if (Current.AutoDeafenEnabled)
             {
+              <div class="option-box-outer-short">
+                <div class="option-label-check">Toggle On Exit World <input class="option-input-check" @bind="Current.AutoUndeafenEnabled" type="checkbox"></div>
+              </div>
+
               <select @bind="Current.AutoDeafenWhere">
                 @foreach (RunSplit s in Enum.GetValues(typeof(RunSplit)))
                 {
                   <option value="@s">@Config.SplitInfo[s].Name</option>
                 }
               </select>
+              
+              <div class="vert-container" style="margin-top: 8px; gap: 8px;">
+
+                <button class="icon-button-outer" @onclick="() => {Current.AutoDeafenKey = new(); AutoDeafenListening = false;}" 
+                  style="--pop-override: var(--C-pop-destroy);">
+                  <p class="icon-button" style="--icon: url('https://appassets.local/Resources/Icons/remove.png')"></p>
+                </button>
+
+                @if (AutoDeafenListening)
+                {
+                  <button class="option-listener-active" @onclick="() => AutoDeafenListening = false">
+                    Listening for input...
+                  </button>
+                }
+                else
+                {
+                  <button class="option-listener-waiting" @onclick="() => AutoDeafenListening = true">
+                    @Current.AutoDeafenKey.ToString()
+                  </button>
+                }
+                
+              </div>
               <p class="note">Warning: Per <a href="https://mc.sr/rules/rules_v9.pdf">Minecraft: Java Edition Speedrunning Rules V9</a>, this keybind may NOT be used for anything inside of Minecraft.</p>
             }
           
@@ -175,6 +203,11 @@
   private string CurrentName => (Current is not null) ? Current.Name : "None";
 
   private bool ShowInstances = false;
+  private bool AutoDeafenListening = false;
+
+  private IJSObjectReference KeyListenerModule;
+  private IJSObjectReference KeyListener;
+  private DotNetObjectReference<MenuControl> DotNetReference;
 
   private SortedSet<RunSplit> AvailableSplits(RunSplit? include = null)
   {
@@ -271,12 +304,57 @@
     Manager.User.Save();
   }
 
+  static SortedSet<Keys> IgnoreKeys = [
+    Keys.Control,
+    Keys.ControlKey,
+    Keys.RControlKey,
+    Keys.LControlKey,
+
+    Keys.Shift,
+    Keys.ShiftKey,
+    Keys.LShiftKey,
+    Keys.RShiftKey, 
+
+    Keys.Menu, 
+    Keys.LMenu,
+    Keys.RMenu, 
+  ];
+
+  [JSInvokable]
+  public async Task InputReceived(int keyCode, bool shift, bool alt, bool control)
+  {
+    Keys r = (Keys) keyCode;
+
+    if (IgnoreKeys.Contains(r)) return;
+    if (!AutoDeafenListening || Current is null) return;
+    Current.AutoDeafenKey = new KeyInfo((Keys)keyCode, shift, alt, control);
+    AutoDeafenListening = false;
+    
+    await InvokeAsync(StateHasChanged);
+  }
+
   protected override void OnInitialized()
   {
     base.OnInitialized();
 
     Link.SetInstance = SetInstance;
     Link.MarkReady();
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender) return;
+
+    KeyListenerModule = await JS.InvokeAsync<IJSObjectReference>("import", "/Menu/key-listener.js");
+    DotNetReference = DotNetObjectReference.Create(this);
+    KeyListener = await KeyListenerModule.InvokeAsync<IJSObjectReference>("registerKeydown", DotNetReference);
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    if (KeyListener is not null) await KeyListener.InvokeVoidAsync("dispose");
+    if (KeyListenerModule is not null) await KeyListenerModule.DisposeAsync();
+    DotNetReference?.Dispose();
   }
 
   private void TogglePlay()

@@ -321,6 +321,31 @@ input:hover:not(:focus) {
   align-self: center;
 } 
 
+.option-listener-waiting, .option-listener-active {
+  border-radius: 4px;
+  height: 24px;
+  background-color: var(--C-base-entry);
+  display: flex;
+  flex: 1;
+  align-content: center;
+  align-items: center;
+  padding-left: 8px;
+}
+
+.option-listener-active {
+  color: var(--C-text);
+  outline: 1px solid var(--C-pop-edit);
+}
+
+.option-listener-waiting {
+  color: var(--C-text-dark);
+  outline: 1px solid var(--C-base-stroke);
+}
+
+.option-listener-waiting:hover {
+  outline: 1px solid #eae8ee;
+}
+
 .option-input::placeholder {
   font-style: italic;
 }
@@ -337,6 +362,7 @@ input:hover:not(:focus) {
   height: auto;
   flex-direction: column;
   width: 200px;
+  align-self: stretch;
 }
 
 .paragraph-box {

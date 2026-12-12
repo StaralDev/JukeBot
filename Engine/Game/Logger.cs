@@ -88,7 +88,7 @@ class Logger: IDisposable
 
     if (w is not null)
     {
-      if (w != Manager.Session.World) Manager.Session.Progress.Clear();
+      if (w != Manager.Session.World) Manager.Session.Timeline.Clear();
       Manager.Session.World = w;
       Manager.Config.Root = Regex.Match(w, @"(.*)\/saves\/(.*)").Groups[1].Value;
     }
@@ -104,7 +104,8 @@ class Logger: IDisposable
     using StreamReader read = new(cont);
 
     string ln;
-    Progress nextProgress = new(Manager.Session.Progress);
+    Progress nextProgress = new(Manager.Session.Timeline);
+    Progress nextTracker = new(Manager.Session.Tracker);
 
     while ((ln = read.ReadLine()) is not null)
     {
@@ -114,11 +115,15 @@ class Logger: IDisposable
       
       foreach(KeyValuePair<RunSplit, SplitDisplay> splitTest in Config.SplitInfo)
       {
-        if (handle == splitTest.Value.Id && Manager.Config.Current.Splits.ContainsKey(splitTest.Key)) nextProgress.Add(splitTest.Key); 
+        if (handle == splitTest.Value.Id)
+        {
+          if (Manager.Config.Current.Splits.ContainsKey(splitTest.Key)) nextProgress.Add(splitTest.Key);
+          nextTracker.Add(splitTest.Key);
+        } 
       }
     }
 
-    Manager.Session.Update(nextProgress);
+    Manager.Session.Update(nextProgress, nextTracker);
   }
 
   private void Read()
@@ -132,6 +137,7 @@ class Logger: IDisposable
 
   public void Watch()
   {
+    Workspace.Print("Logger: Started watching");
     LogPoller = new((e) => Read(), null, TimeSpan.FromMilliseconds(0), TimeSpan.FromMilliseconds(100));
   }
 

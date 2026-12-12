@@ -20,13 +20,17 @@ public class Instance
 
   [XmlAttribute("auto_deafen_enabled")]
   public bool AutoDeafenEnabled { get; set; } = false;
+  [XmlAttribute("auto_undeafen_enabled")]
+  public bool AutoUndeafenEnabled { get; set; } = true;
   [XmlAttribute("auto_deafen_where")]
   public RunSplit AutoDeafenWhere { get; set; } = RunSplit.Start;
+  [XmlElement("auto_deafen_key")]
+  public KeyInfo AutoDeafenKey { get; set; } = new();
 
   [XmlIgnore]
   public SortedList<RunSplit, LinkInfo> Splits { get; set; } = [];
   [XmlElement("splits")]
-  public List<LinkInfo> SplitsList
+  public LinkInfo[] SplitsList
   {
     get => [.. Splits.Values];
     set => Splits = new (value.ToDictionary(v => v.Definition));

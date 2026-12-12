@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using JukeBot.Data;
 using JukeBot.Engine.Global;
 
 namespace JukeBot.Engine.Game;
@@ -22,7 +23,8 @@ public enum Qualifier: uint
 
 public class Session
 {
-  public Progress Progress = new();
+  public Progress Timeline = new();
+  public Progress Tracker = new();
 
   public Queue<Stream> PlaylistNext { get; set; } = new();
 
@@ -32,40 +34,71 @@ public class Session
   public string World;
 
   private bool Running = true;
+  private int RunCount = 0;
 
-  public void Update(Progress next)
+  public void Update(Progress nextTimeline, Progress nextTracker)
   {
     if (StateInfo != State.World)
     {
       Manager.Player.Stop();
-      Progress = new();
 
       // In rare cases, Running can get set to false before the Song has loaded
       // meaning it doesn't stop until the song is loaded. 
 
       // For safety, I just always Stop since there's no harm and give up
       // preloading if something strange happens.
-      if (!Running) return;
-      Running = false;
-      Manager.Player.PreloadStart();
+      if (Running)
+      {  
+        Workspace.Print("Session: Stopped Running");
+        Manager.Player.PreloadStart();
+        
+        Running = false;
+        RunCount++;
+        
+        Instance current = Manager.Config.Current;
+        if (
+          // For stopping Auto Deafen from firing instantly
+          RunCount > 1 
+          
+          && current is not null 
+          && current.AutoDeafenEnabled 
+          && current.AutoUndeafenEnabled 
+          && Tracker.In(current.AutoDeafenWhere)
+        )
+        {
+          current.AutoDeafenKey.Fire();
+        }
+      }
+
+      Timeline = new();
+      Tracker = new();
     }
     else
     {
       Running = true;
-      next.Add(RunSplit.Start);
+      nextTimeline.Add(RunSplit.Start);
+      nextTracker.Add(RunSplit.Start);
+
+      Instance current = Manager.Config.Current;
+      if (current is not null && !Tracker.In(current.AutoDeafenWhere) && nextTracker.In(current.AutoDeafenWhere))
+      {
+        current.AutoDeafenKey.Fire();
+      }
       
-      if (Progress.Now() is null || next.Now() > Progress.Now())
+      if (Timeline.Now() is null || nextTimeline.Now() > Timeline.Now())
       {
         ProgressChanged();
-        Progress = next;
-        Manager.Player.PlayFromSplit((RunSplit)Progress.Now());
+        Timeline = nextTimeline;
+        Manager.Player.PlayFromSplit((RunSplit)Timeline.Now());
       }
+      
+      Tracker = nextTracker;
     }
   }
 
   public void ProgressChanged()
   {
-    RunSplit? split = Progress.Now();
+    RunSplit? split = Timeline.Now();
     Workspace.Print($"/!\\ Session: Player is now at split '{(split is not null ? split : "STARTED")}'; updating!");
   }
 }

@@ -11,6 +11,7 @@ namespace JukeBot;
 public partial class MenuFrame : Form
 {
   public static MenuFrame Active;
+  public EmbedView Embed;
 
   private const uint WDA_NONE = 0x00000000;
   private const uint WDA_EXCLUDEFROMDISPLAY = 0x00000011;
@@ -53,6 +54,7 @@ public partial class MenuFrame : Form
   public MenuFrame()
   {
     Active = this;
+    KeyPreview = true;
 
     InitializeComponent();
     SetStyle(Color.FromArgb(14, 12, 21), Color.White);
@@ -65,6 +67,8 @@ public partial class MenuFrame : Form
     services.AddSingleton<MenuLink>();
 
     var serviceProvider = services.BuildServiceProvider();
+    MenuLink menuLink = serviceProvider.GetRequiredService<MenuLink>();
+    _ = Manager.StartMenu(menuLink);
 
     EmbedView webView = new()
     {
@@ -80,10 +84,10 @@ public partial class MenuFrame : Form
         AppContext.BaseDirectory,
         Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
       e.WebView.DefaultBackgroundColor = Color.Transparent;
-      _ = Manager.StartMenu(serviceProvider.GetRequiredService<MenuLink>());
     };
 
     Controls.Add(webView);
+    Embed = webView;
     webView.RootComponents.Add<MenuControl>("#app");
   }
 }
