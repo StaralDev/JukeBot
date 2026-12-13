@@ -298,7 +298,6 @@ input {
 }
 
 input:focus {
-  /* border-color: var(--C-pop-edit); */
   outline: 1px solid var(--C-pop-edit);
 }
 
@@ -374,6 +373,23 @@ input:hover:not(:focus) {
   text-align: center;
   white-space: pre-line;
   color: var(--C-text-dark);
+}
+
+.status-holder {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.status {
+  --color-override: #ff0000;
+
+  display: flex;
+  margin: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background-color: var(--color-override);
+  stroke: 2px solid color-mix(in srgb, var(--color-override) 20%, transparent);;
 }
 
 .note {

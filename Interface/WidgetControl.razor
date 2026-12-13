@@ -1,6 +1,7 @@
 @page "/"
 @page "/Widget/index.html"
 @using System.Diagnostics
+@using JukeBot.Engine
 @using JukeBot.Engine.Global
 @using JukeBot.Engine.Linkage
 @using JukeBot.Engine.Music
@@ -17,6 +18,12 @@
     <div class="song-image" style="background-image: url('@Cover')"></div>
     <div class="insider"></div>
   </div>
+  <div class="visualizer-holder">
+    @for (int i = 0; i < AudioBeamCount; i++)
+    {
+      <div class="visualizer-beam" style="height: @(GetVisualizerBeamHeight(i) * 28)px; opacity: @GetVisualizerBeamOpacity(i);"></div>
+    }
+  </div>
 </main>
 
 @code {
@@ -25,14 +32,100 @@
   private string Background;
   private string Cover;
 
+  private System.Threading.Timer Updater;
+  private long LastVisualizerDisplayTimestamp = Stopwatch.GetTimestamp();
+  private long StartTime = Stopwatch.GetTimestamp();
+
+  private float HighestZone = 0;
+  private float AnyMusicMultiplier = 0;
+
+  private const int AudioBeamCount = 30;
+  private float[] AudioBeamsRaw = new float[AudioBeamCount];
+  private float[] AudioBeamsCurrent = new float[AudioBeamCount];
+
   protected override void OnInitialized()
   {
     base.OnInitialized();
 
-    SetSongPresentation(new());
+    SetSongPresentation(info: new SongPresentationInfo());
 
     Link.UpdateSongPresentation = SetSongPresentation;
-    Link.MarkReady();
+    Manager.Radio.OnWaveUpdate += (object o, EventArgs e) => UpdateVisualizerData();
+
+    Updater = new System.Threading.Timer((object e) => {UpdateVisualizerDisplay(); }, state: null, TimeSpan.FromMilliseconds(0), TimeSpan.FromMilliseconds(8));
+
+    Link.MarkReady(); 
+  }
+
+  private void UpdateVisualizerDisplay()
+  {
+    _ = InvokeAsync(() =>
+    {
+      long now = Stopwatch.GetTimestamp();
+      float dt = (float)Stopwatch.GetElapsedTime(LastVisualizerDisplayTimestamp, now).TotalSeconds;
+      LastVisualizerDisplayTimestamp = now;
+
+      float nextHighest = 0;
+      float nextHighestAmt = 0;
+      float totalAudio = 0;
+      for (int i = 0; i < AudioBeamCount; i++)
+      {
+        totalAudio += AudioBeamsRaw[i];
+        float rightwardBias = 1f + 0.1f*i / (AudioBeamCount-1);
+        float modTotalAudio = AudioBeamsRaw[i] * rightwardBias;
+        if (modTotalAudio > nextHighestAmt)
+        {
+          nextHighestAmt = modTotalAudio;
+          nextHighest = i;
+        }
+        AudioBeamsCurrent[i] = float.Lerp(AudioBeamsCurrent[i], AudioBeamsRaw[i], amount: Math.Clamp(5f * dt, min: 0, max: 1));
+      }
+
+      float totalAudioGoal = (totalAudio-0.04 < 0) ? 0 : 1;
+      AnyMusicMultiplier = float.Lerp(AnyMusicMultiplier, totalAudioGoal, amount: Math.Clamp(0.5f * dt, min: 0, max: 1));
+
+      HighestZone = float.Lerp(HighestZone, nextHighest, amount: Math.Clamp(2f * dt, min: 0, max: 1));
+      StateHasChanged();
+    });
+  }
+
+  private float ModifyMiddleBias(float x)
+  {
+    float curve = (x == 0) ? 0 : (x * (x - 2)) / (-1.1403f * MathF.Pow(x, y: 0.6f));
+    return Math.Clamp(float.Lerp(curve, 1, amount: 0.8f), min: 0, max: 1);
+  }
+
+  private float DistanceFromHighest(int i)
+  {
+    float f = MathF.Pow(Util.SmoothStep(a: 0, b: 1, 1-Math.Clamp(MathF.Abs((i-HighestZone)/3f), min: 0, max: 1)), y: 1.2f);
+  
+    TimeSpan now = Stopwatch.GetElapsedTime(StartTime);
+    float barrier = MathF.Sin((float)now.TotalSeconds*0.5f + (float)i*8f);
+    return float.Lerp(f, f-0.2f, barrier);
+  }
+
+  private float GetVisualizerBeamHeight(int i)
+  {
+    float beam = MathF.Max(AudioBeamsCurrent[i], DistanceFromHighest(i));
+    float position = 2f * i / Math.Max(AudioBeamCount - 1, 1);
+    return MathF.Pow(Math.Clamp(beam, min: 0, max: 1), 1.1f) * ModifyMiddleBias(position) * AnyMusicMultiplier;
+  }
+
+  private float GetVisualizerBeamOpacity(int i)
+  {
+    float position = 2f * i / Math.Max(AudioBeamCount - 1, 1);
+    float beam = Math.Clamp(AudioBeamsCurrent[i] + DistanceFromHighest(i), min: 0, max: 1) * ModifyMiddleBias(position);
+    return MathF.Pow(beam, y: 0.5f) * AnyMusicMultiplier;
+  }
+
+  private void UpdateVisualizerData()
+  {
+    AudioBeamsRaw = Manager.Radio.GetGroupWaveMagnitudes(
+      groups: AudioBeamCount,
+      bottom: -60,
+      top: 6,
+      frequencyUsage: Radio.SampleTransformLength / 2
+    ).ToArray();
   }
 
   private void SetSongPresentation(SongPresentationInfo info)

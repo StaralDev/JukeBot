@@ -28,4 +28,10 @@ class Util
     double x = Math.Clamp((t-a)/(b-a), 0, 1);
     return x*x*(3-2*x);
   }
+
+  public static float SmoothStep(float a, float b, float t)
+  {
+    float x = Math.Clamp((t-a)/(b-a), 0, 1);
+    return x*x*(3-2*x);
+  }
 }

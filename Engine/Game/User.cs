@@ -21,17 +21,21 @@ public class User: IDisposable
     SavePoller = new((e) => AutoSave(), null, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(5));
   }
 
-  public void Load()
+  public void Initialize(DataGroup from)
   {
-    if (!File.Exists(DataPath)) return;
-    StringReader reader = new(File.ReadAllText(DataPath));
-    DataGroup f = (DataGroup)Serializer.Deserialize(reader);
-    
-    MenuFrame.Active.ExcludeFromDisplay = f.Global.ExcludeFromDisplay;
-    Manager.Config.Selection = f.Selection;
-    if (f.Current != -1) Manager.Config.Current = Manager.Config.Selection[f.Current];
+    MenuFrame.Active.ExcludeFromDisplay = from.Global.ExcludeFromDisplay;
+    Manager.Config.Selection = from.Selection;
+    if (from.Current != -1) Manager.Config.Current = Manager.Config.Selection[from.Current];
 
+    Manager.MenuLink.SetInstance(Manager.Config.Selection, from.Current);
     StartSaveCycle();
+  }
+
+  public DataGroup Load()
+  {
+    if (!File.Exists(DataPath)) return default;
+    StringReader reader = new(File.ReadAllText(DataPath));
+    return (DataGroup)Serializer.Deserialize(reader);
   }
 
   public void Save()

@@ -246,22 +246,34 @@ class Player
 
   public void PlayFromSplit(RunSplit s)
   {
-    Current = s;
-    SortedList<RunSplit, LinkInfo> splits = Manager.Config.Current.Splits;
-    Console.WriteLine($"Player: Attempting set radio");
-    if (splits.TryGetValue(s, out LinkInfo val))
+    try
     {
-      if (!val.Stop) SetRadio(val);
-
-      int nexti = splits.IndexOfKey(s);
-      if (GetNextSplit(nexti, out LinkInfo next))
+      Current = s;
+      SortedList<RunSplit, LinkInfo> splits = Manager.Config.Current.Splits;
+      Console.WriteLine($"Player: Attempting set radio");
+      if (splits.TryGetValue(s, out LinkInfo val))
       {
-        _ = RunPreload(next);
+        if (val.Stop) Stop();
+        else SetRadio(val);
+
+        int nexti = splits.IndexOfKey(s);
+        if (GetNextSplit(nexti, out LinkInfo next))
+        {
+          _ = RunPreload(next);
+        }
+      }
+      else
+      {
+        Console.WriteLine($"Player: Split '{s}' is not included");
       }
     }
-    else
+    catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
     {
-      Console.WriteLine($"Player: Split '{s}' is not included");
+      Manager.MenuLink.SetStatus(new("403 Error: You are being throttled by YouTube. Please wait and refresh."));
+    }
+    catch (Exception ex)
+    {
+      Manager.MenuLink.SetStatus(new($"Warning: {ex.Message}", "#ffff00"));
     }
   }
 

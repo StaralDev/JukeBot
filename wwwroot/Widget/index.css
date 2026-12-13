@@ -24,6 +24,7 @@ body {
 }
 
 .widget {
+  position: relative;
   display: block;
   background-color: black;
   background-position: center;
@@ -274,8 +275,7 @@ body {
   100% { outline: 1px solid #ffffff00; outline-offset: -8px; border-radius: 24px; }
 }
 
-.insider
-{
+.insider {
   position: absolute;
   inset: 0;
 
@@ -292,4 +292,30 @@ body {
   animation-duration: 0.7s;
   animation-timing-function: ease-in;
   animation-iteration-count: infinite;
+}
+
+.visualizer-holder {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+
+  top: 54%;
+  left: 20%;
+  width: 60%;
+  height: 34px;
+
+  z-index: 100;
+
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.visualizer-beam {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px;
+  background: linear-gradient(to top, rgb(190 198 255 / 22%), rgb(255 255 255 / 76%));
+  box-shadow: 0 0 5px rgba(56, 57, 69, 0.5);
+  z-index: 101;
 }

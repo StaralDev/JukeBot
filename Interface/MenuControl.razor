@@ -36,6 +36,13 @@
       </div>
     </details>
   </div>
+  
+  @if (Status is not null)
+  {
+    <div class="status-holder">
+      <div class="status" style="--color-override: @Status.Color; color: #ffffff;">@Status.Content</div>
+    </div>
+  }
 
   <div class="content-block">
     @if (MenuFrame.Active is not null)
@@ -209,6 +216,10 @@
   private IJSObjectReference KeyListener;
   private DotNetObjectReference<MenuControl> DotNetReference;
 
+#nullable enable
+  private Status? Status = null;
+#nullable disable
+
   private SortedSet<RunSplit> AvailableSplits(RunSplit? include = null)
   {
     SortedSet<RunSplit> a = new SortedSet<RunSplit>();
@@ -329,7 +340,7 @@
     if (!AutoDeafenListening || Current is null) return;
     Current.AutoDeafenKey = new KeyInfo((Keys)keyCode, shift, alt, control);
     AutoDeafenListening = false;
-    
+
     await InvokeAsync(StateHasChanged);
   }
 
@@ -338,6 +349,7 @@
     base.OnInitialized();
 
     Link.SetInstance = SetInstance;
+    Link.SetStatus = SetStatus;
     Link.MarkReady();
   }
 
@@ -380,7 +392,18 @@
 
   private void SendInstance()
   {
+    Status = null;
     if (Current is null) return;
     Link.SendInstance(Selection, Selection.IndexOf(Current));
+  }
+
+  private void SetStatus(Status cur)
+  {
+    _ = InvokeAsync(() =>
+    {
+      Status = cur;
+      Workspace.Print(what: $"MenuControl: Status '{cur.Content}'");
+      StateHasChanged();
+    });
   }
 }

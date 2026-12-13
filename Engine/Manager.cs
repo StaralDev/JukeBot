@@ -27,25 +27,27 @@ class Manager: IDisposable
   public static FileCache AudioCache { get; private set; }
   public static User User { get; private set; }
 
-  public static Task StartMenu(MenuLink menuLink)
+  public static async Task StartMenu(MenuLink menuLink)
   {
     Config = new();
+    User = new();
+    DataGroup lastSave = User.Load();
+    
     Input = new();
     Player = new();
-    User = new();
     Fetcher = new();
     Logger = new();
     Session = new();
     AudioCache = new(Config.GetDirectory("Audio"));
-
-    Workspace.Refresh();
-    User.Load();
-
-    MenuLink = menuLink;
-    Logger.Watch();
     Radio = new();
 
-    return FinishMenuInit(menuLink);
+    Workspace.Refresh();
+
+    MenuLink = menuLink;
+    await FinishMenuInit(menuLink);
+
+    User.Initialize(lastSave);
+    Logger.Watch();
   }
 
   private static async Task FinishMenuInit(MenuLink menuLink)

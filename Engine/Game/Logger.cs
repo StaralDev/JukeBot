@@ -96,6 +96,7 @@ class Logger: IDisposable
 
   private void UpdateLog()
   {
+    if (Manager.Config.Current is null) return;
     string lp = Path.Combine(Manager.Session.World, "speedrunigt", "events.log");
     
     if (!Path.Exists(lp)) return;

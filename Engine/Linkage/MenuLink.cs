@@ -29,4 +29,6 @@ public class MenuLink
   {
     Manager.Player.Skip();
   }
+  
+  public Action<Status> SetStatus { get; set; }
 }

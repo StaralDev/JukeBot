@@ -33,6 +33,6 @@ public class Instance
   public LinkInfo[] SplitsList
   {
     get => [.. Splits.Values];
-    set => Splits = new (value.ToDictionary(v => v.Definition));
+    set => Splits = (value is not null) ? new (value.ToDictionary(v => v.Definition)) : new();
   }
 }
