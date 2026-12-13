@@ -16,11 +16,11 @@ public struct SongPresentationInfo
 
 class Player
 {
-  private Dictionary<string, ISongSelector> SelectorCache = [];
-  private SortedSet<string> SelectorAttempts = [];
+  private Dictionary<LinkInfo, ISongSelector> SelectorCache = [];
+  private HashSet<LinkInfo> SelectorAttempts = [];
 
-  private Dictionary<string, Queue<Song>> SongCache = [];
-  private SortedSet<string> SongCacheDelay = [];
+  private Dictionary<LinkInfo, Queue<Song>> SongCache = [];
+  private HashSet<LinkInfo> SongCacheDelay = [];
 
   public const int MANIFEST_CACHE_DUR = 3600;
   public const int CHANNEL_CACHE_DUR = 3600*4;
@@ -35,17 +35,17 @@ class Player
 
   private async Task RequestPlaylist(LinkInfo form)
   {
-    if (SelectorAttempts.Contains(form.Link)) return;
-    SelectorAttempts.Add(form.Link);
+    if (SelectorAttempts.Contains(form)) return;
+    SelectorAttempts.Add(form);
 
     ISongSelector a;
     if (form.Shuffle) a = new PlaylistShuffled();
     else a = new PlaylistLinear();
     await a.FillAsync(form.Link);
-    SelectorCache.Add(form.Link, a);
+    SelectorCache.Add(form, a);
 
     // This is where we add cached songs that had to wait until a selector loaded
-    if (SongCacheDelay.Remove(form.Link)) 
+    if (SongCacheDelay.Remove(form)) 
     {
       Workspace.Print($"Player: (Background) '{form.Link}' has audio to preload...");
       _ = PreloadAudio(form);
@@ -95,7 +95,7 @@ class Player
   private async Task LoadSong(IVideo v, bool fade = true)
   {
     Song next;
-    if (SongCache.TryGetValue(Source.Link, out Queue<Song> ls) && ls.Count > 0)
+    if (SongCache.TryGetValue(Source, out Queue<Song> ls) && ls.Count > 0)
     {
       next = ls.Dequeue();
       v = next.Source;
@@ -127,7 +127,7 @@ class Player
     await RequestPlaylist(form);
     Workspace.Print($"Player: Recieved requested playlist '{form.Link}'");
 
-    _ = LoadSong(SelectorCache[form.Link].Extract());
+    _ = LoadSong(SelectorCache[form].Extract());
   }
 
   public void SetRadio(LinkInfo form)
@@ -135,7 +135,7 @@ class Player
     Source = form;
 
     Workspace.Print($"Player: Radio input from '{form.Link}' playlist form; Shuffle: {form.Shuffle}.");
-    if (SelectorCache.TryGetValue(form.Link, out ISongSelector next))
+    if (SelectorCache.TryGetValue(form, out ISongSelector next))
       _ = LoadSong(next.Extract());
     else
       _ = LoadPlaylist(form);
@@ -143,12 +143,12 @@ class Player
 
   public async Task PreloadRadio(LinkInfo form)
   {
-    if (SelectorCache.ContainsKey(form.Link))
+    if (SelectorCache.ContainsKey(form))
     {
       Workspace.Print($"Player: (Background) Using cached preload for playlist '{form.Link}'");
       return;
     }
-    else if (SelectorAttempts.Contains(form.Link))
+    else if (SelectorAttempts.Contains(form))
     {
       Workspace.Print($"Player: (Background) Already waiting for playlist '{form.Link}'; will not preload");
       return;
@@ -160,7 +160,7 @@ class Player
 
   public async Task PreloadAudio(LinkInfo form)
   {
-    if (SongCacheDelay.Contains(form.Link)) return;
+    if (SongCacheDelay.Contains(form)) return;
     Workspace.Print($"Player: (Background) Preloading song belonging to '{form.Link}'");
     
     // If the Selector has already been loaded, we're good and can add the new song
@@ -168,22 +168,22 @@ class Player
     // in order to add.
 
     // Basically just pass the job to somebody else.
-    if (SelectorCache.TryGetValue(form.Link, out ISongSelector s))
+    if (SelectorCache.TryGetValue(form, out ISongSelector s))
     {
       IVideo v = s.Extract();
       Workspace.Print($"Player: (Background) selector exists; preloading '{v.Title}' under queue '{form.Link}'");
       Song next = await Song.Async(v);
-      if (!SongCache.TryGetValue(form.Link, out Queue<Song> ls))
+      if (!SongCache.TryGetValue(form, out Queue<Song> ls))
       {
         ls = new();
-        SongCache.Add(form.Link, ls);
+        SongCache.Add(form, ls);
       }
       ls.Enqueue(next);
     }
-    else if (SelectorAttempts.Contains(form.Link))
+    else if (SelectorAttempts.Contains(form))
     {
       Workspace.Print("Player: (Background) selector does not exist yet; waiting to preload");
-      SongCacheDelay.Add(form.Link);
+      SongCacheDelay.Add(form);
     }
   }
 
@@ -286,7 +286,7 @@ class Player
   private void NextSongRaw()
   {
     if (Source is null || !Source.Loop) return;
-    _ = LoadSong(SelectorCache[Source.Link].Extract(), false);
+    _ = LoadSong(SelectorCache[Source].Extract(), false);
   }
 
   public void Skip()
