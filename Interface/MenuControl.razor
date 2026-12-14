@@ -55,13 +55,14 @@
     @if (Current is not null)
     {
       <div class="option-block">
-        <div class="option-box-outer">
-          <div class="option-label">Instance Name</div>
-          <input @bind="Current.Name" class="option-input" type="text" maxlength="20" placeholder="Max: 20 chars">
-        </div>
 
         <div class="vert-container" style="width: calc(100% - 24px); height: 200px;">
           <div class="width-container">
+            
+            <div class="option-box-outer">
+              <div class="option-label">Instance Name</div>
+              <input @bind="Current.Name" class="option-input" type="text" maxlength="20" placeholder="Max: 20 chars">
+            </div>
             
             <div class="option-box-outer">
               <div class="option-label">Audio Fade Duration</div>

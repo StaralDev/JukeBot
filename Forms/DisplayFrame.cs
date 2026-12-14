@@ -46,6 +46,8 @@ public partial class DisplayFrame : Form
 
   public DisplayFrame()
   {
+    DoubleBuffered = true;
+
     InitializeComponent();
     FormClosing += (o, e) => MenuFrame.Active.Close();
 

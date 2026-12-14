@@ -30,6 +30,8 @@
   --C-text: #ffffff;
   --C-text-dark: #cbcdf0;
   --C-text-darker: #7a7c9a;
+
+  --C-shadow: rgba(109, 92, 161, 0.5);
 }
 
 * {
@@ -128,6 +130,8 @@ button {
   margin: 2px;
 
   height: 24px;
+
+  box-shadow: 0px 2px 3px var(--C-shadow);
 }
 
 .icon-button-outer:hover {
@@ -164,6 +168,9 @@ button {
 
 .instance-summary {
   list-style: none;
+  display: flex;
+  flex: 1;
+  height: 20px;
 }
 
 .dropdown-span {
@@ -177,9 +184,17 @@ button {
   outline: 1px solid var(--pop-override);
 
   width: 100%;
-  padding: 4px;
+  height: 22px;
+  align-items: center;
+  align-content: center;
+  padding-left: 4px;
+  padding-right: 4px;
   border-radius: 12px;
+  display: flex;
+  flex: 1;
   user-select: none;
+
+  box-shadow: 0px 2px 3px var(--C-shadow);
 }
 
 .dropdown-span:hover {
