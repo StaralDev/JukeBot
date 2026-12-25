@@ -31,4 +31,9 @@ public class MenuLink
   }
   
   public Action<Status> SetStatus { get; set; }
+
+  public void DisplayInternalError(string msg = "UNDEFINED")
+  {
+    SetStatus(new($"Internal Error: '{msg}'. Please report this to https://github.com/StaralDev/JukeBot/issues.", "#ff00aa"));
+  }
 }

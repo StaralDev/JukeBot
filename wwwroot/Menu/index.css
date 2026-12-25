@@ -8,8 +8,10 @@
   --C-base-tint: rgb(102, 94, 130);
   
   --C-base-back: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 25%);
+  --C-base-back-top: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 30%);
+  --C-base-back-bottom: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 20%);
   --C-base-block: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 29%);
-  --C-base-topbar: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 32%);
+  --C-base-topbar: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 35%);
   --C-base-entry: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 11%);
 
   --C-base-stroke: color-mix(in oklch, var(--C-base-shade), var(--C-base-tint) 70%);
@@ -61,7 +63,7 @@ body {
   margin: 0;
   overflow: hidden;
 
-  background-color: var(--C-base-back);
+  background-image: linear-gradient(to bottom, var(--C-base-back-top), var(--C-base-back-bottom));
 }
 
 #app {

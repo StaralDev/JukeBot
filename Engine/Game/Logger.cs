@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using JukeBot.Engine.Global;
@@ -68,30 +69,44 @@ class Logger: IDisposable
     return true;
   }
 
-  private static void UpdateLatest()
+  private static bool UpdateLatest()
   {
     #nullable enable
 
-    string usr = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    string latest = Path.Combine(usr, "speedrunigt", "latest_world.json");
-
-    using FileStream latestCont = new(latest, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-    using StreamReader latestRead = new(latestCont);
-    
-    string r = latestRead.ReadToEnd();
-    JsonNode? n = JsonNode.Parse(r);
-    
-    #nullable disable
-
-    string w = null;
-    w ??= n?["world_path"]?.GetValue<string>();
-
-    if (w is not null)
+    try
     {
-      if (w != Manager.Session.World) Manager.Session.Timeline.Clear();
-      Manager.Session.World = w;
-      Manager.Config.Root = Regex.Match(w, @"(.*)\/saves\/(.*)").Groups[1].Value;
+      string usr = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+      string latest = Path.Combine(usr, "speedrunigt", "latest_world.json");
+
+      using FileStream latestCont = new(latest, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+      using StreamReader latestRead = new(latestCont);
+      
+      string r = latestRead.ReadToEnd();
+      JsonNode? n = JsonNode.Parse(r);
+      
+      #nullable disable
+
+      string w = null;
+      w ??= n?["world_path"]?.GetValue<string>();
+
+      if (w is not null)
+      {
+        if (w != Manager.Session.World) Manager.Session.Timeline.Clear();
+        Manager.Session.World = w;
+        Manager.Config.Root = Regex.Match(w, @"(.*)\/saves\/(.*)").Groups[1].Value;
+      }
     }
+    catch (JsonException ex)
+    {
+      Workspace.Print($"JsonException: {ex.Message}");
+      return false;
+    }
+    catch (Exception ex)
+    {
+      Manager.MenuLink.DisplayInternalError(ex.Message);
+    }
+
+    return true;
   }
 
   private void UpdateLog()
@@ -131,7 +146,7 @@ class Logger: IDisposable
   {
     if (Reading) return;
     Reading = true;
-    UpdateLatest();
+    if (!UpdateLatest()) { Reading = false; return; }
     if (UpdateState()) UpdateLog();
     Reading = false;
   }

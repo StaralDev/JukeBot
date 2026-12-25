@@ -3,6 +3,7 @@ using YoutubeExplode.Videos;
 using JukeBot.Data;
 using YoutubeExplode.Channels;
 using JukeBot.Engine.Global;
+using YoutubeExplode.Exceptions;
 
 namespace JukeBot.Engine.Music;
 
@@ -54,80 +55,101 @@ class Player
 
   private async Task LoadWidgetInfo(IVideo v)
   {
-    if (!ChannelCache.Try(v.Url, out Channel chan))
-    {
+    try
+    {  
+      if (!ChannelCache.Try(v.Url, out Channel chan))
+      {
+        Manager.WidgetLink.UpdateSongPresentation(new()
+        {
+          Title = v.Title,
+          Artist = v.Author.ChannelTitle,
+          Background = Source.Background switch
+          {
+            BackgroundKind.Split => Background.HashBackground(Current, v.Url),
+            BackgroundKind.Thumbnail => v.Thumbnails[0]?.Url,
+            _ => null,
+          },
+        });
+
+        Workspace.Print($"Player: Waiting for channel image URL");
+        chan = await Manager.Fetcher.Channels.GetAsync(v.Author.ChannelId);
+        Workspace.Print($"Player: Recieved channel image URL");
+      }
+      else
+      {
+        Workspace.Print($"Player: Used cached channel image URL");
+      }
+      
       Manager.WidgetLink.UpdateSongPresentation(new()
       {
         Title = v.Title,
         Artist = v.Author.ChannelTitle,
+        Cover = chan.Thumbnails[0]?.Url,
         Background = Source.Background switch
         {
           BackgroundKind.Split => Background.HashBackground(Current, v.Url),
           BackgroundKind.Thumbnail => v.Thumbnails[0]?.Url,
+          BackgroundKind.Artist => chan.Thumbnails[0]?.Url,
           _ => null,
         },
       });
-
-      Workspace.Print($"Player: Waiting for channel image URL");
-      chan = await Manager.Fetcher.Channels.GetAsync(v.Author.ChannelId);
-      Workspace.Print($"Player: Recieved channel image URL");
     }
-    else
+    catch (Exception ex)
     {
-      Workspace.Print($"Player: Used cached channel image URL");
+      SetContextStatusError(ex);
     }
-    
-    Manager.WidgetLink.UpdateSongPresentation(new()
-    {
-      Title = v.Title,
-      Artist = v.Author.ChannelTitle,
-      Cover = chan.Thumbnails[0]?.Url,
-      Background = Source.Background switch
-      {
-        BackgroundKind.Split => Background.HashBackground(Current, v.Url),
-        BackgroundKind.Thumbnail => v.Thumbnails[0]?.Url,
-        BackgroundKind.Artist => chan.Thumbnails[0]?.Url,
-        _ => null,
-      },
-    });
   }
 
   private async Task LoadSong(IVideo v, bool fade = true)
   {
-    Song next;
-    if (SongCache.TryGetValue(Source, out Queue<Song> ls) && ls.Count > 0)
-    {
-      next = ls.Dequeue();
-      v = next.Source;
+    try
+    { 
+      Song next;
+      if (SongCache.TryGetValue(Source, out Queue<Song> ls) && ls.Count > 0)
+      {
+        next = ls.Dequeue();
+        v = next.Source;
 
-      _ = LoadWidgetInfo(next.Source);
-      Workspace.Print($"Player: Using preloaded song '{v.Title}'");
+        _ = LoadWidgetInfo(next.Source);
+        Workspace.Print($"Player: Using preloaded song '{v.Title}'");
+      }
+      else
+      {
+        _ = LoadWidgetInfo(v);
+        
+        Workspace.Print($"Player: Attempting load song '{v.Title}'");
+        next = await Song.Async(v);
+      }
+
+      Active?.OnFinished -= NextSong;
+      Active?.Stop(fade);
+
+      Active = next;
+      Active.OnFinished += NextSong;
+      Active.Start(fade);
+
+      SkipStarted = false;
     }
-    else
+    catch (Exception ex)
     {
-      _ = LoadWidgetInfo(v);
-      
-      Workspace.Print($"Player: Attempting load song '{v.Title}'");
-      next = await Song.Async(v);
+      SetContextStatusError(ex);
     }
-
-    Active?.OnFinished -= NextSong;
-    Active?.Stop(fade);
-
-    Active = next;
-    Active.OnFinished += NextSong;
-    Active.Start(fade);
-
-    SkipStarted = false;
   }
 
   private async Task LoadPlaylist(LinkInfo form)
   {
-    Workspace.Print($"Player: Waiting for requested playlist '{form.Link}'");
-    await RequestPlaylist(form);
-    Workspace.Print($"Player: Recieved requested playlist '{form.Link}'");
+    try
+    {
+      Workspace.Print($"Player: Waiting for requested playlist '{form.Link}'");
+      await RequestPlaylist(form);
+      Workspace.Print($"Player: Recieved requested playlist '{form.Link}'");
 
-    _ = LoadSong(SelectorCache[form].Extract());
+      _ = LoadSong(SelectorCache[form].Extract());
+    }
+    catch (Exception ex)
+    {
+      SetContextStatusError(ex);
+    }
   }
 
   public void SetRadio(LinkInfo form)
@@ -160,30 +182,38 @@ class Player
 
   public async Task PreloadAudio(LinkInfo form)
   {
-    if (SongCacheDelay.Contains(form)) return;
-    Workspace.Print($"Player: (Background) Preloading song belonging to '{form.Link}'");
-    
-    // If the Selector has already been loaded, we're good and can add the new song
-    // to the cache. If it isn't, that means we'll have to wait for it to be loaded
-    // in order to add.
+    try
+    {
+        
+      if (SongCacheDelay.Contains(form)) return;
+      Workspace.Print($"Player: (Background) Preloading song belonging to '{form.Link}'");
+      
+      // If the Selector has already been loaded, we're good and can add the new song
+      // to the cache. If it isn't, that means we'll have to wait for it to be loaded
+      // in order to add.
 
-    // Basically just pass the job to somebody else.
-    if (SelectorCache.TryGetValue(form, out ISongSelector s))
-    {
-      IVideo v = s.Extract();
-      Workspace.Print($"Player: (Background) selector exists; preloading '{v.Title}' under queue '{form.Link}'");
-      Song next = await Song.Async(v);
-      if (!SongCache.TryGetValue(form, out Queue<Song> ls))
+      // Basically just pass the job to somebody else.
+      if (SelectorCache.TryGetValue(form, out ISongSelector s))
       {
-        ls = new();
-        SongCache.Add(form, ls);
+        IVideo v = s.Extract();
+        Workspace.Print($"Player: (Background) selector exists; preloading '{v.Title}' under queue '{form.Link}'");
+        Song next = await Song.Async(v);
+        if (!SongCache.TryGetValue(form, out Queue<Song> ls))
+        {
+          ls = new();
+          SongCache.Add(form, ls);
+        }
+        ls.Enqueue(next);
       }
-      ls.Enqueue(next);
+      else if (SelectorAttempts.Contains(form))
+      {
+        Workspace.Print("Player: (Background) selector does not exist yet; waiting to preload");
+        SongCacheDelay.Add(form);
+      }
     }
-    else if (SelectorAttempts.Contains(form))
+    catch (Exception ex)
     {
-      Workspace.Print("Player: (Background) selector does not exist yet; waiting to preload");
-      SongCacheDelay.Add(form);
+      SetContextStatusError(ex);
     }
   }
 
@@ -267,14 +297,35 @@ class Player
         Console.WriteLine($"Player: Split '{s}' is not included");
       }
     }
-    catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
-    {
-      Manager.MenuLink.SetStatus(new("403 Error: You are being throttled by YouTube. Please wait and refresh."));
-    }
     catch (Exception ex)
     {
-      Manager.MenuLink.SetStatus(new($"Warning: {ex.Message}", "#ffff00"));
+      SetContextStatusError(ex);
     }
+  }
+
+  private void SetContextStatusError(Exception ex)
+  {
+    if (ex is HttpRequestException a)
+    {
+      if (a.StatusCode == System.Net.HttpStatusCode.Forbidden)
+      {
+        Manager.MenuLink.SetStatus(new("403 Error: You are being throttled by YouTube. Please wait and refresh.", "#ff9d00"));
+      }
+      else
+      {
+        Manager.MenuLink.SetStatus(new($"Failed to load song from: {a.Message}", "#ff0000"));
+      }
+    }
+    else if (ex is VideoUnplayableException s)
+    {
+      Manager.MenuLink.SetStatus(new($"Warning: A video could not be played: {s.Message} [Try checking whether it is private or age restricted]", "#ffff00")); 
+    }
+    else
+    {
+      Manager.MenuLink.DisplayInternalError(ex.Message);
+    }
+
+    Workspace.Print($"Player: Exeption Reached: {ex.Message}");
   }
 
   private void NextSong(object s, EventArgs e)

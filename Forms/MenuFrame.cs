@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using JukeBot.Data;
 using JukeBot.Engine;
@@ -20,6 +21,9 @@ public partial class MenuFrame : Form
   private const int DWMWA_TEXT_COLOR = 36;
 
   private bool _ExcludeFromDisplay = false;
+
+  [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+  [Browsable(false)]
   public bool ExcludeFromDisplay
   {
     get => _ExcludeFromDisplay;

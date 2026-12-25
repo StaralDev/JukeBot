@@ -112,9 +112,10 @@ public class Song: IDisposable
     OutwardsTracker.Start();
   }
 
+  const float VOLUME_MODIFIER = 0.3f;
   private double GetVolume()
   {
-    return Manager.Config.Current.Volume * InwardsAlpha * OutwardsAlpha;
+    return VOLUME_MODIFIER * Manager.Config.Current.Volume * InwardsAlpha * OutwardsAlpha;
   }
 
   private void Update()
