@@ -218,23 +218,29 @@
   private DotNetObjectReference<MenuControl> DotNetReference;
 
 #nullable enable
-  private Status? Status = null;
+    private Status? Status = null;
 #nullable disable
 
   private SortedSet<RunSplit> AvailableSplits(RunSplit? include = null)
   {
-    SortedSet<RunSplit> a = new SortedSet<RunSplit>();
-    foreach (RunSplit sp in Enum.GetValues<RunSplit>())
-    {
-      if (sp != include && Current.Splits.ContainsKey(sp)) continue;
-      a.Add(sp);
-    }
-    return a;
+      SortedSet<RunSplit> a = new SortedSet<RunSplit>();
+      foreach (RunSplit sp in Enum.GetValues<RunSplit>())
+      {
+          if (sp != include && Current.Splits.ContainsKey(sp)) continue;
+          a.Add(sp);
+      }
+      return a;
   }
 
   private void ToggleViewInstances()
   {
-    ShowInstances = !ShowInstances;
+      ShowInstances = !ShowInstances;
+      StateHasChanged();
+  }
+
+  protected override bool ShouldRender()
+  {
+    return true;
   }
 
   private void GetFile(LinkInfo from)
@@ -358,14 +364,14 @@
   {
     if (!firstRender) return;
 
-    KeyListenerModule = await JS.InvokeAsync<IJSObjectReference>("import", "/Menu/key-listener.js");
+    KeyListenerModule = await JS.InvokeAsync<IJSObjectReference>(identifier: "import", args: "/Menu/key-listener.js");
     DotNetReference = DotNetObjectReference.Create(this);
-    KeyListener = await KeyListenerModule.InvokeAsync<IJSObjectReference>("registerKeydown", DotNetReference);
+    KeyListener = await KeyListenerModule.InvokeAsync<IJSObjectReference>(identifier: "registerKeydown", DotNetReference);
   }
 
   public async ValueTask DisposeAsync()
   {
-    if (KeyListener is not null) await KeyListener.InvokeVoidAsync("dispose");
+    if (KeyListener is not null) await KeyListener.InvokeVoidAsync(identifier: "dispose");
     if (KeyListenerModule is not null) await KeyListenerModule.DisposeAsync();
     DotNetReference?.Dispose();
   }

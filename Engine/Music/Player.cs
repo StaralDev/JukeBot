@@ -111,13 +111,13 @@ class Player
         v = next.Source;
 
         _ = LoadWidgetInfo(next.Source);
-        Workspace.Print($"Player: Using preloaded song '{v.Title}'");
+        Workspace.Print($"Player: Using preloaded song \"{v.Title}\"");
       }
       else
       {
         _ = LoadWidgetInfo(v);
         
-        Workspace.Print($"Player: Attempting load song '{v.Title}'");
+        Workspace.Print($"Player: Attempting load song \"{v.Title}\"");
         next = await Song.Async(v);
       }
 
@@ -196,7 +196,7 @@ class Player
       if (SelectorCache.TryGetValue(form, out ISongSelector s))
       {
         IVideo v = s.Extract();
-        Workspace.Print($"Player: (Background) selector exists; preloading '{v.Title}' under queue '{form.Link}'");
+        Workspace.Print($"Player: (Background) selector exists; preloading \"{v.Title}\" under queue '{form.Link}'");
         Song next = await Song.Async(v);
         if (!SongCache.TryGetValue(form, out Queue<Song> ls))
         {
@@ -309,7 +309,7 @@ class Player
     {
       if (a.StatusCode == System.Net.HttpStatusCode.Forbidden)
       {
-        Manager.MenuLink.SetStatus(new("403 Error: You are being throttled by YouTube. Please wait and refresh.", "#ff9d00"));
+        Manager.MenuLink.SetStatus(new("403 Error: You are being throttled by YouTube. Please wait and refresh or restart the app.", "#ff9d00"));
       }
       else
       {

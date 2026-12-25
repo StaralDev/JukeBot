@@ -66,15 +66,15 @@ public class Song: IDisposable
 
     if (Manager.AudioCache.Try(source.Id))
     {
-      Workspace.Print($"Song ('{Source.Title}'): Using cached audio download");
+      Workspace.Print($"Song (\"{Source.Title}\"): Using cached audio download");
     }
     else
     {
       string temploc = Path.ChangeExtension(Path.GetTempFileName(), "mp4");
 
-      Workspace.Print($"Song ('{Source.Title}'): Waiting for audio download");
+      Workspace.Print($"Song (\"{Source.Title}\"): Waiting for audio download");
       await Manager.Fetcher.Videos.DownloadAsync(source.Id, temploc, o => o.SetContainer("mp3").SetPreset(ConversionPreset.UltraFast));
-      Workspace.Print($"Song ('{Source.Title}'): Recieved audio download");
+      Workspace.Print($"Song (\"{Source.Title}\"): Recieved audio download");
       
       Manager.AudioCache.Add(source.Id, temploc);
     }
